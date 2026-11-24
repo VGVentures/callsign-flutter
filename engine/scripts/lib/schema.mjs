@@ -1,0 +1,107 @@
+// Minimal JSON Schema validator (the subset callsign-flutter schemas use; ported from callsign-brand-forge). Zero dependencies.
+// Supports: type (string or array), const, enum, required, properties, additionalProperties (bool|schema), items,
+// minItems, minLength, minProperties, minimum, maximum, pattern, $ref (#/$defs/...).
+// Returns an array of "path: message" strings; empty means valid.
+
+const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+const typeOk = (want, v) => {
+  const t = typeOf(v);
+  return want === t || (want === 'number' && t === 'integer');
+};
+
+export function validate(schema, data) {
+  const errors = [];
+  const root = schema;
+  const deref = (s) => {
+    while (s && s.$ref) {
+      if (!s.$ref.startsWith('#/')) throw new Error('Only local $ref supported: ' + s.$ref);
+      s = s.$ref.slice(2).split('/').reduce((o, k) => o?.[k], root);
+    }
+    return s;
+  };
+  (function check(s, v, path) {
+    s = deref(s);
+    if (!s || s === true) return;
+    const err = (m) => errors.push(`${path || '(root)'}: ${m}`);
+    if ('const' in s && JSON.stringify(v) !== JSON.stringify(s.const)) return err(`must equal ${JSON.stringify(s.const)}`);
+    if (s.enum && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) return err(`must be one of ${s.enum.join(', ')}`);
+    if (s.type && ![].concat(s.type).some((t) => typeOk(t, v))) return err(`must be ${[].concat(s.type).join(' or ')}, got ${typeOf(v)}`);
+    const t = typeOf(v);
+    if (t === 'string') {
+      if (s.minLength != null && v.length < s.minLength) err(`must have length >= ${s.minLength}`);
+      if (s.pattern && !new RegExp(s.pattern).test(v)) err(`must match ${s.pattern}`);
+    }
+    if (t === 'integer' || t === 'number') {
+      if (s.minimum != null && v < s.minimum) err(`must be >= ${s.minimum}`);
+      if (s.maximum != null && v > s.maximum) err(`must be <= ${s.maximum}`);
+    }
+    if (t === 'array') {
+      if (s.minItems != null && v.length < s.minItems) err(`must have >= ${s.minItems} items`);
+      if (s.items) v.forEach((x, i) => check(s.items, x, `${path}[${i}]`));
+    }
+    if (t === 'object') {
+      for (const k of s.required ?? []) if (!(k in v)) err(`missing required "${k}"`);
+      if (s.minProperties != null && Object.keys(v).length < s.minProperties) err(`must have >= ${s.minProperties} properties`);
+      for (const [k, x] of Object.entries(v)) {
+        const p = path ? `${path}.${k}` : k;
+        if (s.properties && k in s.properties) check(s.properties[k], x, p);
+        else if (s.additionalProperties === false) err(`unexpected property "${k}"`);
+        else if (s.additionalProperties && typeof s.additionalProperties === 'object') check(s.additionalProperties, x, p);
+      }
+    }
+  })(schema, data, '');
+  return errors;
+}
+
+
+// Cross-field checks for brand.config that JSON Schema can't express.
+export function checkConfig(cfg) {
+  const errors = [];
+  if (cfg.brands.length !== 1) errors.push(`brands: v1 generates one brand per package, got ${cfg.brands.length}`);
+  const ids = cfg.brands.map((b) => b.id);
+  for (const a of cfg.authoritative ?? []) if (a.brand && !ids.includes(a.brand)) errors.push(`authoritative: unknown brand "${a.brand}"`);
+  for (const b of cfg.brands) {
+    const n = (b.urls?.length ?? 0) + (b.apps?.length ?? 0) + (b.figma?.length ?? 0) + (b.docs?.length ?? 0) + (b.assets?.length ?? 0);
+    if (!n && b.search === false) errors.push(`brands.${b.id}: no sources and search disabled`);
+  }
+  const dupPlatforms = cfg.platforms.filter((p, i) => cfg.platforms.indexOf(p) !== i);
+  if (dupPlatforms.length) errors.push(`platforms: duplicates ${[...new Set(dupPlatforms)].join(', ')}`);
+  if (DART_RESERVED.has(cfg.packageName)) errors.push(`packageName: "${cfg.packageName}" is a reserved Dart word`);
+  return errors;
+}
+const DART_RESERVED = new Set(['abstract', 'as', 'assert', 'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'do', 'dynamic', 'else', 'enum', 'export', 'extends', 'external', 'factory', 'false', 'final', 'finally', 'for', 'get', 'if', 'implements', 'import', 'in', 'interface', 'is', 'library', 'mixin', 'new', 'null', 'operator', 'part', 'rethrow', 'return', 'set', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try', 'typedef', 'var', 'void', 'while', 'with', 'yield', 'flutter', 'dart']);
+
+// Cross-field checks for tokens.json. Only core holds literals; semantic and theme values must be
+// {core.…} or {semantic.…} references that resolve. Returns "path: message" strings.
+const REF = /^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/;
+export function checkTokens(tokens) {
+  const errors = [];
+  const get = (path) => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), tokens);
+  const isLeaf = (v) => v && typeof v === 'object' && '$value' in v;
+  const walk = (node, path, fn) => {
+    if (isLeaf(node)) return fn(node, path);
+    if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) if (!k.startsWith('$')) walk(v, `${path}.${k}`, fn);
+  };
+  const resolves = (ref, seen = new Set()) => {
+    const m = REF.exec(ref);
+    if (!m || seen.has(m[1])) return false;
+    const target = get(m[1]);
+    if (!isLeaf(target)) return false;
+    if (typeof target.$value === 'string' && REF.test(target.$value)) return resolves(target.$value, new Set([...seen, m[1]]));
+    return true;
+  };
+  const checkRefs = (node, path) => {
+    const vals = node.$value && typeof node.$value === 'object' ? Object.entries(node.$value) : [['', node.$value]];
+    for (const [k, v] of vals) {
+      const at = k ? `${path}.${k}` : path;
+      if (typeof v !== 'string' || !REF.test(v)) errors.push(`${at}: must be a {core.…} or {semantic.…} reference, got ${JSON.stringify(v)}`);
+      else if (!resolves(v)) errors.push(`${at}: reference ${v} does not resolve`);
+    }
+  };
+  walk(tokens.semantic, 'semantic', checkRefs);
+  for (const [id, theme] of Object.entries(tokens.theme ?? {})) walk(theme.semantic, `theme.${id}.semantic`, checkRefs);
+  walk(tokens.core, 'core', (node, path) => {
+    if (typeof node.$value === 'string' && REF.test(node.$value) && !resolves(node.$value)) errors.push(`${path}: reference ${node.$value} does not resolve`);
+  });
+  return errors;
+}

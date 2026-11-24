@@ -1,0 +1,9 @@
+node_modules/
+.leak-terms
+out/
+.forge-tmp/
+.dart_tool/
+build/
+*.log
+.DS_Store
+!docs/build/

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "callsign-flutter/tokens@1",
+  "title": "callsign-flutter design tokens",
+  "description": "App-UI design tokens for one brand (D07). DTCG-style leaves: { \"$value\": ... }. Literals live only in core; semantic and theme values are {core.…} or {semantic.…} references (checked by checkTokens). npm run tokens turns this file into lib/src/tokens/*.g.dart.",
+  "type": "object",
+  "required": ["core", "semantic", "$extensions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$description": { "type": "string" },
+    "core": {
+      "type": "object",
+      "description": "Raw values the brand actually uses. Every value should cite evidence in $extensions.forge.evidence.",
+      "required": ["color", "font", "spacing", "radius"],
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "object",
+          "description": "Palette: hue -> step -> leaf, or a single leaf (e.g. white).",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/colorGroup" }
+        },
+        "font": {
+          "type": "object",
+          "required": ["family", "weight", "size"],
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "type": "object",
+              "required": ["body"],
+              "description": "Font family names as Flutter fontFamily strings (no CSS fallback stacks). Keys like body, display, mono.",
+              "additionalProperties": { "$ref": "#/$defs/stringLeaf" }
+            },
+            "weight": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/weightLeaf" } },
+            "size": { "type": "object", "minProperties": 1, "description": "Logical pixels.", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+            "line-height": { "type": "object", "description": "Multipliers of font size (Flutter TextStyle.height).", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+            "letter-spacing": { "type": "object", "description": "Logical pixels.", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } }
+          }
+        },
+        "spacing": { "type": "object", "minProperties": 1, "description": "Spacing scale in logical pixels, e.g. xs, sm, md, lg, xl.", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+        "radius": { "type": "object", "minProperties": 1, "description": "Corner radii in logical pixels; use 9999 for pill.", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+        "border-width": { "type": "object", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+        "elevation": {
+          "type": "object",
+          "description": "Shadow levels. Each leaf $value is a list of shadows.",
+          "additionalProperties": { "$ref": "#/$defs/shadowLeaf" }
+        },
+        "opacity": { "type": "object", "description": "0..1 values used by state layers and scrims.", "additionalProperties": { "$ref": "#/$defs/opacityLeaf" } },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duration": { "type": "object", "description": "Milliseconds.", "additionalProperties": { "$ref": "#/$defs/numberLeaf" } },
+            "easing": { "type": "object", "description": "Cubic bezier control points [x1, y1, x2, y2].", "additionalProperties": { "$ref": "#/$defs/easingLeaf" } }
+          }
+        }
+      }
+    },
+    "semantic": { "$ref": "#/$defs/semantic" },
+    "theme": {
+      "type": "object",
+      "description": "Optional alternate themes. theme.dark.semantic overrides semantic for dark mode; keys it does not list keep their light value. Values derived rather than collected are listed in $extensions.forge.derived and flagged Confirm? yes.",
+      "additionalProperties": false,
+      "properties": {
+        "dark": {
+          "type": "object",
+          "required": ["semantic"],
+          "additionalProperties": false,
+          "properties": {
+            "$description": { "type": "string" },
+            "semantic": { "type": "object" }
+          }
+        }
+      }
+    },
+    "$extensions": {
+      "type": "object",
+      "required": ["forge"],
+      "properties": {
+        "forge": {
+          "type": "object",
+          "required": ["version", "brand"],
+          "properties": {
+            "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+            "brand": { "type": "string", "description": "Brand id from brand.config.json." },
+            "evidence": { "type": "object", "description": "token path -> [evidence candidate ids]" },
+            "derived": { "type": "array", "items": { "type": "string" }, "description": "Token paths whose values were derived, not collected. Each is flagged Confirm? yes in the review." },
+            "darkModeSource": { "enum": ["none", "evidence", "derived"] }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "description": "Brand-specific rules as data (never engine code). e.g. neverTextOn pairs, fontWeights the brand owns.",
+          "properties": {
+            "fontWeights": { "type": "array", "items": { "type": "integer" } },
+            "neverTextOn": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["text", "background"],
+                "properties": { "text": { "type": "string" }, "background": { "type": "string" }, "why": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$" },
+    "ref": { "type": "string", "pattern": "^\\{[a-z0-9-]+(\\.[a-z0-9-]+)+\\}$" },
+    "colorLeaf": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": { "$value": { "$ref": "#/$defs/hex" }, "$description": { "type": "string" } }
+    },
+    "colorGroup": {
+      "type": "object",
+      "description": "A color leaf, or steps of one hue.",
+      "additionalProperties": { "$ref": "#/$defs/colorLeaf" },
+      "properties": { "$value": { "$ref": "#/$defs/hex" }, "$description": { "type": "string" } }
+    },
+    "stringLeaf": { "type": "object", "required": ["$value"], "properties": { "$value": { "type": "string", "minLength": 1 } } },
+    "numberLeaf": { "type": "object", "required": ["$value"], "properties": { "$value": { "type": "number", "minimum": 0 } } },
+    "weightLeaf": { "type": "object", "required": ["$value"], "properties": { "$value": { "type": "integer", "minimum": 100, "maximum": 900 } } },
+    "opacityLeaf": { "type": "object", "required": ["$value"], "properties": { "$value": { "type": "number", "minimum": 0, "maximum": 1 } } },
+    "easingLeaf": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": { "$value": { "type": "array", "minItems": 4, "items": { "type": "number" } } }
+    },
+    "shadowLeaf": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": {
+        "$value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["color", "x", "y", "blur"],
+            "additionalProperties": false,
+            "properties": {
+              "color": { "type": "string", "description": "Hex with alpha or a {core.color.…} ref." },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "blur": { "type": "number", "minimum": 0 },
+              "spread": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "refLeaf": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": { "$value": { "$ref": "#/$defs/ref" }, "$description": { "type": "string" } }
+    },
+    "refGroup": { "type": "object", "additionalProperties": { "$ref": "#/$defs/refLeaf" } },
+    "typeRole": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": {
+        "$description": { "type": "string" },
+        "$value": {
+          "type": "object",
+          "required": ["fontFamily", "fontSize", "fontWeight", "lineHeight"],
+          "additionalProperties": false,
+          "properties": {
+            "fontFamily": { "$ref": "#/$defs/ref" },
+            "fontSize": { "$ref": "#/$defs/ref" },
+            "fontWeight": { "$ref": "#/$defs/ref" },
+            "lineHeight": { "$ref": "#/$defs/ref" },
+            "letterSpacing": { "$ref": "#/$defs/ref" }
+          }
+        }
+      }
+    },
+    "typeScale": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": { "lg": { "$ref": "#/$defs/typeRole" }, "md": { "$ref": "#/$defs/typeRole" }, "sm": { "$ref": "#/$defs/typeRole" } }
+    },
+    "semantic": {
+      "type": "object",
+      "required": ["color", "state", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "object",
+          "description": "App roles. Optional extras (e.g. primary-container, on-success) are allowed and become extra getters.",
+          "required": [
+            "surface", "surface-container", "surface-container-high", "on-surface", "on-surface-muted",
+            "outline", "outline-muted", "primary", "on-primary", "secondary", "on-secondary",
+            "focus-ring", "error", "on-error", "success", "warning", "info", "scrim"
+          ],
+          "additionalProperties": { "$ref": "#/$defs/refLeaf" }
+        },
+        "state": {
+          "type": "object",
+          "description": "State-layer opacities that replace Material ink: an overlay of the content color at this opacity.",
+          "required": ["hover", "pressed", "focus", "disabled"],
+          "additionalProperties": { "$ref": "#/$defs/refLeaf" }
+        },
+        "type": {
+          "type": "object",
+          "required": ["display", "headline", "title", "body", "label"],
+          "additionalProperties": false,
+          "properties": {
+            "display": { "$ref": "#/$defs/typeScale" },
+            "headline": { "$ref": "#/$defs/typeScale" },
+            "title": { "$ref": "#/$defs/typeScale" },
+            "body": { "$ref": "#/$defs/typeScale" },
+            "label": { "$ref": "#/$defs/typeScale" }
+          }
+        },
+        "spacing": { "$ref": "#/$defs/refGroup" },
+        "radius": { "$ref": "#/$defs/refGroup" },
+        "elevation": { "$ref": "#/$defs/refGroup" },
+        "motion": { "$ref": "#/$defs/refGroup" }
+      }
+    }
+  }
+}

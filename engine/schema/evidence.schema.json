@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "callsign-brand-forge/evidence@1",
+  "title": "Research evidence",
+  "description": "Every candidate value found during collection, with where it came from. Synthesis must cite evidence ids for every token it writes.",
+  "type": "object",
+  "required": ["version", "collectedAt", "sources", "candidates"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "collectedAt": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "description": "One entry per source in the config, including sources that produced nothing (with a reason).",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "brand", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "$ref": "#/$defs/sourceType" },
+          "brand": { "type": "string", "description": "Brand id, or '*' for a source that covers the whole family." },
+          "ref": { "type": "string", "description": "URL or file path." },
+          "adapter": { "type": "string", "description": "CMS/framework adapter used for web sources." },
+          "status": { "enum": ["ok", "partial", "failed", "skipped"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "value", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Open vocabulary: name whatever was found, in kebab-case. Common kinds: color, gradient, font-family, font-size, font-weight, line-height, letter-spacing, radius, border-width, shadow, opacity, spacing, container, breakpoint, grid, motion-duration, motion-easing, transition, animation, keyframes, z-index, logo, icon, image, illustration, photography, motif, pattern, texture, sound, voice, rule. Reuse an existing kind when one fits." },
+          "value": {},
+          "brand": { "type": "string", "description": "Brand id, or '*' when shared by every brand." },
+          "role": { "type": "string", "description": "Where it was seen: button-bg, heading, body, link, border, surface, ..." },
+          "count": { "type": "integer", "minimum": 0 },
+          "noise": { "type": "string", "description": "Set when an adapter or heuristic thinks this is framework/plugin default or third-party, with the reason." },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["source"],
+              "additionalProperties": false,
+              "properties": {
+                "source": { "type": "string", "description": "sources[].id" },
+                "where": { "type": "string", "description": "Selector, stylesheet, page, Figma node, PDF page, or image bbox." },
+                "screenshot": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourceType": { "enum": ["brand-doc", "asset-package", "figma", "computed-style", "authored-css", "vision", "web-search", "user"] }
+  }
+}

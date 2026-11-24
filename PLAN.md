@@ -89,6 +89,8 @@ Work output-first: **hand-build the target Flutter repo for one fictional fixtur
 | M6 | Verification: verifier agent, drift and no-Material checks, a11y guideline tests, the visual review Artifact, CI workflow and trigger/output evals (`claude plugin eval`) | Whole-build verifier PASS |
 | M7 | A live run on a real site plus Figma file, a retro, and fixes back into the skills | The requester signs off on the review docs |
 
+Live status: `docs/build/tasks.md`.
+
 ## Key risks
 - **Component extraction from websites is noisy.** Web markup rarely maps cleanly to app components. Mitigations: Figma outranks the web, the component review checkpoint, and evidence-only generation with gaps for the rest.
 - **The no-Material scope** (text selection, overlays, a11y) is the biggest engineering cost. It sits in the M1 foundation so it is solved once.

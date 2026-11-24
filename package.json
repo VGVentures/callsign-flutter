@@ -1,0 +1,16 @@
+{
+  "name": "callsign-flutter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn websites, apps, Figma files and brand documents into a verified, Material-free Flutter design-system monorepo.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "leak-check": "node scripts/leak-check.mjs",
+    "test": "node scripts/test.mjs",
+    "verify": "npm run validate && npm run leak-check && npm test"
+  }
+}

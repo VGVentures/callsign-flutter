@@ -1,0 +1,22 @@
+{
+  "$schema": "../../engine/schema/brand.config.schema.json",
+  "version": 1,
+  "brands": [
+    {
+      "id": "fernhill",
+      "name": "Fernhill Coffee",
+      "role": "Neighborhood coffee roaster with cafes, an ordering app and a subscription shop.",
+      "urls": ["https://fernhill.example/", "https://fernhill.example/shop", "https://fernhill.example/app"]
+    }
+  ],
+  "packageName": "fernhill_ui",
+  "platforms": ["ios", "android"],
+  "darkMode": "derived",
+  "iconSet": "brand",
+  "fonts": [
+    { "family": "Source Sans 3", "files": [], "licence": "OFL" },
+    { "family": "Lora", "files": [], "licence": "OFL" }
+  ],
+  "direction": "Warm, crafted, plain-spoken. Focus on ordering and the subscription flow. Ignore the embedded third-party reviews widget.",
+  "repo": { "name": "fernhill_design_system", "visibility": "private" }
+}
