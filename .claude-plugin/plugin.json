@@ -1,0 +1,8 @@
+{
+  "name": "callsign-flutter",
+  "version": "0.1.0",
+  "description": "Turn websites, apps, Figma files and brand documents into a Very Good Flutter monorepo: a Material-free design-system package, Widgetbook catalog, golden tests, CI, DESIGN.md and a Claude skill for building UIs with it.",
+  "author": { "name": "callsign-flutter maintainers" },
+  "license": "UNLICENSED",
+  "keywords": ["brand", "design-system", "design-tokens", "flutter", "widgetbook", "generator"]
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "brands": [
+    {
+      "id": "Bad Id",
+      "name": "X"
+    },
+    {
+      "id": "two",
+      "name": "Y"
+    }
+  ],
+  "packageName": "Fern-UI",
+  "platforms": [
+    "ios",
+    "symbian"
+  ],
+  "darkMode": "maybe",
+  "repo": {
+    "name": "x"
+  },
+  "modules": {
+    "site": true
+  }
+}

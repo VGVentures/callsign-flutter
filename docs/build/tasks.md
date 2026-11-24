@@ -1,0 +1,99 @@
+# Build task list
+
+Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone ends with its gate: commands pass, then one verifier pass (from M2 on), then these logs are updated and the milestone is committed.
+
+## Budget (hard caps)
+| Cap | Limit | Used |
+|---|---|---|
+| Builder subagents running at once | 2 | 0 |
+| Builder spawns, whole build | 10 | 0 |
+| Verifiers per milestone | 1 (+2 fix rounds) | 0 |
+| Eval runs | 12 (+6 retry) | 0 |
+
+## M0 · Bootstrap — done
+| Task | Status |
+|---|---|
+| Repo skeleton: package.json, .gitignore, .gitattributes, README | done |
+| `.claude-plugin/{plugin,marketplace}.json` | done |
+| CLAUDE.md (brand-agnostic, generated vs authored, no Material, tokens only, records) | done |
+| `docs/build/{tasks,decisions,process-log}.md`, pointer in PLAN.md | done |
+| leak-check port (+ Dart `0xAARRGGBB` literals, `.dart`/`.arb` files) + config | done |
+| Zero-dep validator (`validate`, new `checkConfig`, new `checkTokens` ref check) | done |
+| Schemas: evidence (verbatim), brand.config (adapted, D06), tokens (app UI, D07) | done |
+| `fixtures/fernhill` config + tokens (light + derived dark); invalid fixtures | done |
+| Test runner + schema and leak-check suites | done |
+
+**Gate:** `npm run verify` green; leak-check catches a planted term, hex, Dart color and font.
+
+**Gate result: PASS** (2026-11-24). `npm run verify`: fernhill config + tokens `ok`, leak-check clean (27 files), schema suite 7/7, leak-check suite 6/6. `claude plugin validate .` passed (advice only: add an install line to the README once the repo has a remote). No verifier pass: verifiers start in M2.
+
+## M1 · Reference output by hand (fernhill) — todo
+| Task | Status |
+|---|---|
+| `very_good create` monorepo skeleton for fernhill (`packages/fernhill_ui`, `apps/widgetbook`) | todo |
+| Hand-written token Dart files matching `fixtures/fernhill/expected/tokens/tokens.json` | todo |
+| Theme: BrandTheme, BrandThemeData (lerp, light/dark), AnimatedBrandTheme, BrandApp | todo |
+| Foundation: interaction states, focus ring, press feedback, overlay helpers, text selection controls, icons | todo |
+| Components: button, text field, card | todo |
+| Widgetbook use-cases + theme/text-scale addons | todo |
+| alchemist goldens (variant × state × theme), semantics/guideline tests | todo |
+| No-Material check | todo |
+
+**Gate:** analyze, test and goldens green, with no Material import.
+
+## M2 · Engine template + scaffold — todo
+| Task | Status |
+|---|---|
+| Extract M1 into `engine/flutter/` with `{{brand}}` placeholders | todo |
+| `scripts/scaffold.mjs` (very_good create + template render) | todo |
+| Dart token emitter + contrast report (`npm run tokens`) | todo |
+| `npm test`: scaffold every fixture, run `flutter analyze && flutter test` | todo |
+
+**Gate:** scaffolding each fixture gives a repo where `flutter analyze && flutter test` pass.
+
+## M3 · Research port + component collector — todo
+| Task | Status |
+|---|---|
+| Port collect/{web,assets,sample-image,merge-evidence}.mjs, preflight, research references, source-researcher agent | todo |
+| `collect/components.mjs` (candidates, forced states via CDP, crops) + `component` evidence kind | todo |
+| Figma component-set reference | todo |
+| `test/challenge-site` + collect test | todo |
+
+**Gate:** the collect test against `test/challenge-site` finds button/input/card candidates with their states.
+
+## M4 · Synthesis + component specs — todo
+| Task | Status |
+|---|---|
+| Port synthesize (summarize, findings, apply-findings, findings.html) with app roles | todo |
+| `component.schema.json` + `flutter-components` skill | todo |
+| Component review Artifact | todo |
+
+**Gate:** the synthesize suite passes, and fixture specs validate and contain only token refs.
+
+## M5 · Authoring — todo
+| Task | Status |
+|---|---|
+| `flutter-author` skill: one reference per core component | todo |
+| `component-builder` agent | todo |
+| DESIGN.md generation, gaps backlog, generated Claude skill | todo |
+
+**Gate:** agents rebuild M1's components from specs and the goldens match.
+
+## M6 · Verification — todo
+| Task | Status |
+|---|---|
+| Verifier agent with Flutter criteria | todo |
+| Token-drift and no-Material checks, a11y guideline tests | todo |
+| Visual review Artifact | todo |
+| CI workflow (very_good_workflows) | todo |
+| Trigger/output evals (`claude plugin eval`) | todo |
+
+**Gate:** whole-build verifier PASS.
+
+## M7 · Live run — todo
+| Task | Status |
+|---|---|
+| `/callsign-flutter` on a real site + Figma file | todo |
+| Retro in process-log, fixes back into skills | todo |
+
+**Gate:** the requester signs off on the review docs.

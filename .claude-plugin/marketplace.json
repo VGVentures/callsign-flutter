@@ -1,0 +1,12 @@
+{
+  "name": "callsign-flutter",
+  "description": "Generate a verified, Material-free Flutter design-system monorepo from any brand's websites, apps, Figma files and documents.",
+  "owner": { "name": "callsign-flutter maintainers" },
+  "plugins": [
+    {
+      "name": "callsign-flutter",
+      "source": "./",
+      "description": "Generate a verified, Material-free Flutter design-system monorepo from any brand's websites, apps, Figma files and documents."
+    }
+  ]
+}
