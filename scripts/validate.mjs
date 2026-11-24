@@ -10,10 +10,13 @@ const schema = async (n) => JSON.parse(await readFile(join(ROOT, 'engine/schema'
 const SCHEMAS = { 'brand.config.json': await schema('brand.config'), 'evidence.json': await schema('evidence'), 'tokens.json': await schema('tokens') };
 const EXTRA = { 'brand.config.json': checkConfig, 'tokens.json': checkTokens };
 
+// Flutter build output and tool caches inside fixture repos never hold fixture JSON.
+const SKIP = new Set(['.dart_tool', 'build', 'node_modules', 'web']);
 async function walk(dir) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
+    if (e.isDirectory() && SKIP.has(e.name)) continue;
     if (e.isDirectory()) out.push(...(await walk(p)));
     else if (SCHEMAS[e.name]) out.push(p);
   }

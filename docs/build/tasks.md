@@ -27,19 +27,29 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 
 **Gate result: PASS** (2026-11-24). `npm run verify`: fernhill config + tokens `ok`, leak-check clean (27 files), schema suite 7/7, leak-check suite 6/6. `claude plugin validate .` passed (advice only: add an install line to the README once the repo has a remote). No verifier pass: verifiers start in M2.
 
-## M1 · Reference output by hand (fernhill) — todo
+## M1 · Reference output by hand (fernhill) — done
+Lives in `fixtures/fernhill/expected/` (a pub workspace, D10). It is the known-good target that M2's scaffold and emitter must reproduce.
+
 | Task | Status |
 |---|---|
-| `very_good create` monorepo skeleton for fernhill (`packages/fernhill_ui`, `apps/widgetbook`) | todo |
-| Hand-written token Dart files matching `fixtures/fernhill/expected/tokens/tokens.json` | todo |
-| Theme: BrandTheme, BrandThemeData (lerp, light/dark), AnimatedBrandTheme, BrandApp | todo |
-| Foundation: interaction states, focus ring, press feedback, overlay helpers, text selection controls, icons | todo |
-| Components: button, text field, card | todo |
-| Widgetbook use-cases + theme/text-scale addons | todo |
-| alchemist goldens (variant × state × theme), semantics/guideline tests | todo |
-| No-Material check | todo |
+| `very_good create` monorepo skeleton for fernhill (`packages/fernhill_ui`, `apps/widgetbook`) | done |
+| Hand-written token Dart files matching `fixtures/fernhill/expected/tokens/tokens.json` | done |
+| Theme: BrandTheme, BrandThemeData (lerp, light/dark), AnimatedBrandTheme, BrandApp | done |
+| Foundation: interaction states, focus ring, press feedback, overlay helpers, text selection controls, icons | done |
+| Components: button, text field, card | done |
+| Widgetbook use-cases + theme/text-scale addons | done |
+| alchemist goldens (variant × state × theme), semantics/guideline tests | done |
+| No-Material check | done |
+| Foundation contract in tokens schema (D08) + validator `$ref` sibling fix | done |
 
 **Gate:** analyze, test and goldens green, with no Material import.
+
+**Gate result: PASS** (2026-11-24). `npm run verify`: validate ok (2 files), leak-check clean (106 files), schema suite 8/8, leak-check suite 6/6, no-material suite 2/2, reference repo: `flutter analyze` no issues (workspace root), `fernhill_ui` 83 tests incl. 10 golden files (100% line coverage), widgetbook 3 tests. `flutter build web` of the catalog compiles. No verifier pass: verifiers start in M2.
+
+Carry into M2:
+- The token emitter must reproduce `packages/fernhill_ui/lib/src/tokens/*.g.dart` after `dart format` (layout and naming in D09).
+- The scaffold must strip what `very_good create flutter_package` adds that a monorepo package does not want: per-package `.github/`, `coverage_badge.svg`, the MIT `LICENSE`, the example `src/<pkg>.dart` and its test (P-08).
+- Template files: everything under `lib/src/theme/` and `lib/src/foundation/`, `test/flutter_test_config.dart`, `test/helpers/`, `test/src/theme/`, `test/src/foundation/`, `test/src/no_material_test.dart`, the root and app pubspecs. Authored: `lib/src/widgets/`, widget tests and goldens, `apps/widgetbook/lib/use_cases/`.
 
 ## M2 · Engine template + scaffold — todo
 | Task | Status |

@@ -1,0 +1,12 @@
+name: fernhill_design_system
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - packages/fernhill_ui
+  - apps/widgetbook
+
+dev_dependencies:
+  very_good_analysis: ^11.0.0

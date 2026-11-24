@@ -59,3 +59,51 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** maps directly to a `BrandThemeData` the Dart emitter can generate; small enough to fill from website evidence.
 - **Cost to change:** medium until M2's emitter exists, high after.
 - **Confirm?** no (owner confirmed 2026-11-24)
+
+### D08 · Foundation contract: semantic keys the template may read
+- **Phase:** M1
+- **Decision:** the template theme and foundation read only keys every brand must have, so `tokens.schema.json` now requires them: `semantic.state.{hover,pressed,focus,disabled,selection,scrim}`, `semantic.spacing.{inset-sm,inset-md,gap-sm,gap-md}`, `semantic.radius.{control,container}`, a new `semantic.border-width.{control,focus-ring}` group, `semantic.elevation.overlay`, `semantic.motion.{state-change,overlay,easing}`, and `md` in `semantic.type.body` and `semantic.type.label`. Other keys stay free and become extra fields.
+- **Alternatives:** keep groups free and let the template fall back to defaults (silent literals); generate the foundation per brand.
+- **Why:** focus rings, overlays, selection and the app shell need these values, and the foundation is template code that cannot know brand-specific keys. Synthesis (M4) must fill them from evidence or derive and flag them.
+- **Cost to change:** medium (schema, emitter, synthesis roles).
+- **Confirm?** yes (adds required keys to D07's schema)
+
+### D09 · Generated token classes and naming
+- **Phase:** M1
+- **Decision:** one immutable class per group in `lib/src/tokens/*.g.dart`: `BrandPalette` (static core colors), `BrandColors`, `BrandTypography` (+ `BrandFontFamily`), `BrandSpacing`, `BrandRadii`, `BrandBorderWidths`, `BrandElevation`, `BrandStateLayers`, `BrandMotion`, each with `light`/`dark` constants (dark = light where `theme.dark` has no override), `lerp`, `==` and `hashCode`. Fields are core keys then semantic keys, camel-cased; numeric core keys get a group prefix (`space4`, `level1`). Type styles set `leadingDistribution: even` and no color. Theme and foundation use the brand-neutral `Brand*` prefix (template-friendly); components use the brand prefix (`FernhillButton`), since agents author them per brand.
+- **Alternatives:** static constants only (no theming or lerp); brand-prefixed theme classes; `ThemeExtension`s (Material).
+- **Why:** `BrandThemeData` can lerp and animate, widgets read everything through `BrandTheme.of(context)`, and doc comments carry each token's path for traceability.
+- **Cost to change:** high after M2's emitter.
+- **Confirm?** yes (component naming)
+
+### D10 · The reference repo is a pub workspace
+- **Phase:** M1
+- **Decision:** the monorepo root `pubspec.yaml` declares `workspace: [packages/<brand>_ui, apps/widgetbook]`; members use `resolution: workspace` (`very_good create --workspace`). One `flutter pub get` and one `flutter analyze` at the root.
+- **Alternatives:** independent packages with path dependencies; melos.
+- **Why:** native since Dart 3.6, no extra tool, one lockfile.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D11 · Widgetbook catalog without the generator
+- **Phase:** M1
+- **Decision:** `apps/widgetbook` lists its folders, components and use-cases by hand (`lib/widgetbook.dart`, `lib/use_cases/*.dart`) instead of `widgetbook_generator` + `build_runner`. Addons: a `ThemeAddon<BrandThemeData>` (light/dark), `TextScaleAddon` (1.0 to 2.0) and `AlignmentAddon`. The app may use Material (Widgetbook's chrome does); the package may not.
+- **Alternatives:** annotations and `build_runner`.
+- **Why:** no code generation step for agents to forget, and the tree is plain data a test can check.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D12 · Goldens: alchemist CI goldens only; forced states through WidgetStatesController
+- **Phase:** M1
+- **Decision:** commit only CI goldens (`platformGoldensConfig.enabled: false`). Every control takes an optional `statesController`, which goldens and the catalog pre-set to show hovered, focused and pressed states. Disabled controls dim their colors by `state.disabled` (`dimIfDisabled`) rather than wrapping in `Opacity`.
+- **Alternatives:** platform goldens; simulating gestures in goldens; an `Opacity` layer for disabled.
+- **Why:** CI goldens match on every machine. Alchemist's CI renderer drops opacity layers (P-03), so disabled states would be invisible in goldens; dimming colors also avoids a compositing layer.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D13 · Toasts are stacked by a host above the navigator, not drawn with OverlayPortal
+- **Phase:** M1
+- **Decision:** `BrandToastHost` (placed in `BrandApp.builder`) stacks the current toast over the app and queues the rest in a `BrandToastController`. Dialogs use `RawDialogRoute`; sheets use `BrandSheetRoute` (a `PopupRoute` with drag-to-dismiss).
+- **Alternatives:** `OverlayPortal`, as PLAN.md suggested.
+- **Why:** `OverlayPortal` needs an `Overlay` ancestor, and `BrandApp.builder` sits above the navigator's overlay. A stack at that level already draws over every route and survives navigation.
+- **Cost to change:** low.
+- **Confirm?** no

@@ -10,6 +10,9 @@ Status: under construction. See `PLAN.md` for the design and `docs/build/tasks.m
 
 ## Develop
 ```
-npm run verify   # validate fixtures, leak-check, tests
+npm run verify          # validate fixtures, leak-check, tests (incl. flutter analyze/test of the reference repo)
+npm test -- --fast      # skip the Flutter steps
 ```
-Requires Node 20+. Later milestones also need Flutter, `very_good_cli` and Playwright.
+Requires Node 20+ and Flutter 3.47+. Later milestones also need `very_good_cli` and Playwright.
+
+`fixtures/fernhill/expected/` is the hand-built reference output for the fictional Fernhill brand: a pub workspace with the Material-free `fernhill_ui` package and its Widgetbook catalog.
