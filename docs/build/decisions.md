@@ -50,7 +50,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** multi-brand families with one package per brand, or one package with brand switching.
 - **Why:** keeps v1 simple; Flutter theming across brands is a separate design problem.
 - **Cost to change:** medium (schema, intake, scaffold).
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-24: one design system per brand)
 
 ### D07 · App-UI tokens schema
 - **Phase:** M0
@@ -58,4 +58,4 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** keep brand-forge's web roles; adopt Material 3's full role set.
 - **Why:** maps directly to a `BrandThemeData` the Dart emitter can generate; small enough to fill from website evidence.
 - **Cost to change:** medium until M2's emitter exists, high after.
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-24)
