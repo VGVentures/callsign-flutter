@@ -10,7 +10,7 @@ import { dartColor, contrast } from '../engine/scripts/lib/color.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const json = async (p) => JSON.parse(await readFile(join(ROOT, p), 'utf8'));
-const fernhill = await json('fixtures/fernhill/expected/tokens/tokens.json');
+const fernhill = await json('fixtures/fernhill/tokens.json');
 const quay = await json('fixtures/north-quay/tokens.json');
 const clone = (o) => structuredClone(o);
 let n = 0;
@@ -107,6 +107,20 @@ await test('contrast: required text pairs, advisory UI pairs, extra on-* pairs a
   assert.deepEqual(Object.keys(q), ['light']);
   assert.ok(q.light.some((x) => x.fg === 'on-success' && x.bg === 'success' && x.kind === 'required'));
   assert.ok(q.light.some((x) => x.fg === 'on-primary-container' && x.kind === 'required'));
+});
+
+await test('BrandTokens.hasDarkTheme says whether theme.dark exists', () => {
+  assert.match(emitDart(fernhill, { packageName: 'fernhill_ui' })['brand_tokens.g.dart'], /static const bool hasDarkTheme = true;/);
+  assert.match(emitDart(quay, { packageName: 'quay_ui' })['brand_tokens.g.dart'], /static const bool hasDarkTheme = false;/);
+  assert.match(emitDart(quay, { packageName: 'quay_ui' })['tokens.g.dart'], /export 'brand_tokens\.g\.dart';/);
+});
+
+await test('D08 requires a text color for success, warning and info', async () => {
+  const { validate } = await import('../engine/scripts/lib/schema.mjs');
+  const schema = await json('engine/schema/tokens.schema.json');
+  const t = clone(quay);
+  delete t.semantic.color['on-warning'];
+  assert.ok(validate(schema, t).some((e) => /on-warning/.test(e)), 'missing on-warning must fail');
 });
 
 console.log(`tokens: ${n} tests passed`);

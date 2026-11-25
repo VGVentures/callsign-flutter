@@ -316,6 +316,14 @@ export function emitDart(T, { packageName }) {
     'state_layers.g.dart': emitStateLayers(T, light, dark),
     'typography.g.dart': emitTypography(T, light, dark),
   };
+  files['brand_tokens.g.dart'] = `${HEADER}
+/// Facts about the token set that template code reads.
+abstract final class BrandTokens {
+  /// Whether \`tokens.json\` defines a dark theme (\`theme.dark\`). Without
+  /// one, \`BrandApp\` defaults to the light theme.
+  static const bool hasDarkTheme = ${T.theme?.dark ? 'true' : 'false'};
+}
+`;
   files['tokens.g.dart'] = `${HEADER}\n${Object.keys(files).sort().map((f) => `export '${f}';`).join('\n')}\n`;
   return files;
 }

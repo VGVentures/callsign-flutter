@@ -114,11 +114,11 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** `very_good create flutter_package` / `flutter_app --workspace` and then overlay the template, as PLAN.md said.
 - **Why:** every file `very_good create` makes is either replaced by the template or stripped (P-08), so it added a CLI dependency, network-dependent version drift and a slower scaffold for nothing. A self-rendered template is deterministic, so the reference repo can be checked byte for byte. very_good_cli stays the source for CI workflows (M6) and the analysis rules (very_good_analysis).
 - **Cost to change:** low.
-- **Confirm?** yes (deviates from PLAN.md's "very_good create for the package skeleton")
+- **Confirm?** no (owner confirmed 2026-11-25; PLAN.md updated)
 
 ### D15 · Template code reads only the D08 contract; catalog pages read token maps
 - **Phase:** M2
-- **Decision:** theme, foundation, their tests and the Widgetbook shell read only D08 keys. Things that vary per brand are read as data: `BrandTypography.roles` (a generated `Map<String, TextStyle>` in token order) drives the Widgetbook type page, and the theme test no longer asserts fernhill facts (light ≠ dark colors, a shared focus ring); the AnimatedBrandTheme test is skipped when the brand has no dark colors. With no `theme.dark` (`darkMode: none`), `BrandThemeData.dark` has the light tokens and a dark brightness.
+- **Decision:** theme, foundation, their tests and the Widgetbook shell read only D08 keys. Things that vary per brand are read as data: `BrandTypography.roles` (a generated `Map<String, TextStyle>` in token order) drives the Widgetbook type page, and the theme test no longer asserts fernhill facts (light ≠ dark colors, a shared focus ring); the AnimatedBrandTheme test is skipped when the brand has no dark colors. With no `theme.dark` (`darkMode: none`), `BrandThemeData.dark` has the light tokens and a dark brightness, and a generated `BrandTokens.hasDarkTheme` flag (`brand_tokens.g.dart`) makes `BrandApp` resolve `BrandThemeMode.system` to the light theme, so a phone in dark mode still gets the light theme with a light brightness. `BrandThemeMode.dark` still forces the dark set. The default stays `system`: a brand-dependent default made explicit `themeMode: light` arguments redundant for light-only brands (P-14) (owner chose this over leaving it, or requiring a derived dark theme, 2026-11-25).
 - **Alternatives:** a generated metadata class (`BrandTokens.hasDarkTheme`); emit the catalog pages per brand.
 - **Why:** the second fixture (light-only, sparse type roles) has to analyze and test with the same template.
 - **Cost to change:** low.
@@ -130,4 +130,12 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** fail on advisory pairs too; brand-forge's role-derived pair list.
 - **Why:** text contrast is a hard a11y floor; non-text contrast is often a brand trade-off and belongs in the findings review (P-07).
 - **Cost to change:** low.
-- **Confirm?** no
+- **Confirm?** no (owner confirmed 2026-11-25: warn, and raise failing non-text pairs in the M4 findings review)
+
+### D17 · Text colors for success, warning and info join the foundation contract
+- **Phase:** M2
+- **Decision:** `semantic.color.on-success`, `on-warning` and `on-info` are required (an addition to D08). The contrast report checks them as required text pairs, and the Widgetbook tokens page shows each status color with its own text color. Both fixtures define them.
+- **Alternatives:** pick black or white text by contrast at runtime; keep borrowing `on-primary`.
+- **Why:** toasts, badges and banners (M5) put text on status colors, and the text color should come from the brand. The verifier found the catalog borrowing `on-primary`, which can be unreadable. Synthesis (M4) fills them from evidence or derives and flags them.
+- **Cost to change:** low now, medium after M4.
+- **Confirm?** no (owner chose 2026-11-25)

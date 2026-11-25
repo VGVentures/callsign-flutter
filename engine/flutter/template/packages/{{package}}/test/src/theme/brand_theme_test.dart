@@ -146,10 +146,13 @@ void main() {
       expect(await themeOf(tester, BrandThemeMode.dark), BrandThemeData.dark);
     });
 
-    testWidgets('system mode follows the platform brightness', (tester) async {
+    testWidgets('system mode follows the platform if the brand has dark', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      expect(await themeOf(tester, BrandThemeMode.system), BrandThemeData.dark);
+      expect(
+        await themeOf(tester, BrandThemeMode.system),
+        BrandTokens.hasDarkTheme ? BrandThemeData.dark : BrandThemeData.light,
+      );
     });
 
     testWidgets('sets ambient text and icon styles from tokens', (

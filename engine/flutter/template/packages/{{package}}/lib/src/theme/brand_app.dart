@@ -3,6 +3,7 @@ import 'package:{{package}}/src/theme/brand_scroll_behavior.dart';
 import 'package:{{package}}/src/theme/brand_theme.dart';
 import 'package:{{package}}/src/theme/brand_theme_data.dart';
 import 'package:{{package}}/src/theme/brand_theme_defaults.dart';
+import 'package:{{package}}/src/tokens/tokens.g.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -78,6 +79,9 @@ class BrandApp extends StatelessWidget {
   final BrandThemeData darkTheme;
 
   /// Which of [theme] and [darkTheme] to use.
+  ///
+  /// In [BrandThemeMode.system], a brand whose tokens define no dark theme
+  /// (`BrandTokens.hasDarkTheme` is false) stays on [theme].
   final BrandThemeMode themeMode;
 
   /// See [WidgetsApp.locale].
@@ -95,7 +99,10 @@ class BrandApp extends StatelessWidget {
   BrandThemeData _resolve(Brightness platform) => switch (themeMode) {
     BrandThemeMode.light => theme,
     BrandThemeMode.dark => darkTheme,
-    BrandThemeMode.system => platform == Brightness.dark ? darkTheme : theme,
+    BrandThemeMode.system =>
+      platform == Brightness.dark && BrandTokens.hasDarkTheme
+          ? darkTheme
+          : theme,
   };
 
   @override

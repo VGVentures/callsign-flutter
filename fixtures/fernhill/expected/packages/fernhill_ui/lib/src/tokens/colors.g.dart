@@ -23,8 +23,11 @@ final class BrandColors {
     required this.error,
     required this.onError,
     required this.success,
+    required this.onSuccess,
     required this.warning,
+    required this.onWarning,
     required this.info,
+    required this.onInfo,
     required this.scrim,
   });
 
@@ -44,8 +47,11 @@ final class BrandColors {
     error: BrandPalette.berry600,
     onError: BrandPalette.white,
     success: BrandPalette.moss600,
+    onSuccess: BrandPalette.white,
     warning: BrandPalette.honey600,
+    onWarning: BrandPalette.white,
     info: BrandPalette.sky600,
+    onInfo: BrandPalette.white,
     scrim: BrandPalette.black,
   );
 
@@ -65,8 +71,11 @@ final class BrandColors {
     error: BrandPalette.berry300,
     onError: BrandPalette.roast900,
     success: BrandPalette.moss600,
+    onSuccess: BrandPalette.white,
     warning: BrandPalette.honey600,
+    onWarning: BrandPalette.white,
     info: BrandPalette.sky600,
+    onInfo: BrandPalette.white,
     scrim: BrandPalette.black,
   );
 
@@ -115,11 +124,20 @@ final class BrandColors {
   /// `semantic.color.success`
   final Color success;
 
+  /// `semantic.color.on-success`
+  final Color onSuccess;
+
   /// `semantic.color.warning`
   final Color warning;
 
+  /// `semantic.color.on-warning`
+  final Color onWarning;
+
   /// `semantic.color.info`
   final Color info;
+
+  /// `semantic.color.on-info`
+  final Color onInfo;
 
   /// `semantic.color.scrim`
   final Color scrim;
@@ -150,8 +168,11 @@ final class BrandColors {
       error: Color.lerp(error, other.error, t)!,
       onError: Color.lerp(onError, other.onError, t)!,
       success: Color.lerp(success, other.success, t)!,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      onWarning: Color.lerp(onWarning, other.onWarning, t)!,
       info: Color.lerp(info, other.info, t)!,
+      onInfo: Color.lerp(onInfo, other.onInfo, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
     );
   }
@@ -175,8 +196,11 @@ final class BrandColors {
           other.error == error &&
           other.onError == onError &&
           other.success == success &&
+          other.onSuccess == onSuccess &&
           other.warning == warning &&
+          other.onWarning == onWarning &&
           other.info == info &&
+          other.onInfo == onInfo &&
           other.scrim == scrim;
 
   @override
@@ -196,8 +220,11 @@ final class BrandColors {
     error,
     onError,
     success,
+    onSuccess,
     warning,
+    onWarning,
     info,
+    onInfo,
     scrim,
   ]);
 }

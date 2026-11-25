@@ -2,6 +2,7 @@
 // ignore_for_file: public_member_api_docs, lines_longer_than_80_chars
 
 export 'border_widths.g.dart';
+export 'brand_tokens.g.dart';
 export 'colors.g.dart';
 export 'elevation.g.dart';
 export 'motion.g.dart';

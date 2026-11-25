@@ -9,7 +9,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const json = async (p) => JSON.parse(await readFile(join(ROOT, p), 'utf8'));
 const S = { config: await json('engine/schema/brand.config.schema.json'), tokens: await json('engine/schema/tokens.schema.json'), evidence: await json('engine/schema/evidence.schema.json') };
 const cfg = await json('fixtures/fernhill/brand.config.json');
-const tokens = await json('fixtures/fernhill/expected/tokens/tokens.json');
+const tokens = await json('fixtures/fernhill/tokens.json');
 const has = (errs, re) => assert.ok(errs.some((e) => re.test(e)), `expected an error matching ${re}, got:\n  ${errs.join('\n  ')}`);
 let n = 0;
 const test = async (name, fn) => { await fn(); n++; };

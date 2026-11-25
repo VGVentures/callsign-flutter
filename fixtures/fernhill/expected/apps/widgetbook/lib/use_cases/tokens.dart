@@ -24,9 +24,9 @@ Widget _colors(BuildContext context) {
     'primary / on-primary': (c.primary, c.onPrimary),
     'secondary / on-secondary': (c.secondary, c.onSecondary),
     'error / on-error': (c.error, c.onError),
-    'success': (c.success, c.onPrimary),
-    'warning': (c.warning, c.onPrimary),
-    'info': (c.info, c.onPrimary),
+    'success / on-success': (c.success, c.onSuccess),
+    'warning / on-warning': (c.warning, c.onWarning),
+    'info / on-info': (c.info, c.onInfo),
   };
   return SingleChildScrollView(
     child: Wrap(

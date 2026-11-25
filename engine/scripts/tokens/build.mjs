@@ -20,6 +20,7 @@ const keysOf = (o) => Object.keys(o ?? {}).filter((k) => !k.startsWith('$'));
 const TEXT_PAIRS = [
   ['on-surface', 'surface'], ['on-surface', 'surface-container'], ['on-surface', 'surface-container-high'],
   ['on-surface-muted', 'surface'], ['on-primary', 'primary'], ['on-secondary', 'secondary'], ['on-error', 'error'],
+  ['on-success', 'success'], ['on-warning', 'warning'], ['on-info', 'info'],
 ];
 // Non-text UI against the base surface (WCAG 1.4.11): focus rings, control outlines, filled controls.
 const UI_PAIRS = [['focus-ring', 'surface'], ['outline', 'surface'], ['primary', 'surface'], ['error', 'surface']];

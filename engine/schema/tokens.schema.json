@@ -201,11 +201,11 @@
       "properties": {
         "color": {
           "type": "object",
-          "description": "App roles. Optional extras (e.g. primary-container, on-success) are allowed and become extra getters.",
+          "description": "App roles. Optional extras (e.g. primary-container, on-primary-container) are allowed and become extra getters.",
           "required": [
             "surface", "surface-container", "surface-container-high", "on-surface", "on-surface-muted",
             "outline", "outline-muted", "primary", "on-primary", "secondary", "on-secondary",
-            "focus-ring", "error", "on-error", "success", "warning", "info", "scrim"
+            "focus-ring", "error", "on-error", "success", "on-success", "warning", "on-warning", "info", "on-info", "scrim"
           ],
           "additionalProperties": { "$ref": "#/$defs/refLeaf" }
         },

@@ -80,6 +80,39 @@
         "pass": true
       },
       {
+        "fg": "on-success",
+        "bg": "success",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#4F6B3A",
+        "ratio": 6.01,
+        "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-warning",
+        "bg": "warning",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#9A6A00",
+        "ratio": 4.73,
+        "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-info",
+        "bg": "info",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#2F6690",
+        "ratio": 6.13,
+        "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
         "fg": "focus-ring",
         "bg": "surface",
         "fgHex": "#2F6690",
@@ -210,6 +243,39 @@
         "bgHex": "#F0A8A0",
         "ratio": 8.53,
         "grade": "AAA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-success",
+        "bg": "success",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#4F6B3A",
+        "ratio": 6.01,
+        "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-warning",
+        "bg": "warning",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#9A6A00",
+        "ratio": 4.73,
+        "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-info",
+        "bg": "info",
+        "fgHex": "#FFFFFF",
+        "bgHex": "#2F6690",
+        "ratio": 6.13,
+        "grade": "AA",
         "kind": "required",
         "min": 4.5,
         "pass": true
