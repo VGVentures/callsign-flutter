@@ -73,6 +73,21 @@ export function checkConfig(cfg) {
 }
 const DART_RESERVED = new Set(['abstract', 'as', 'assert', 'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'do', 'dynamic', 'else', 'enum', 'export', 'extends', 'external', 'factory', 'false', 'final', 'finally', 'for', 'get', 'if', 'implements', 'import', 'in', 'interface', 'is', 'library', 'mixin', 'new', 'null', 'operator', 'part', 'rethrow', 'return', 'set', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try', 'typedef', 'var', 'void', 'while', 'with', 'yield', 'flutter', 'dart']);
 
+// Cross-field checks for research/evidence.json: a "component" candidate's value must match $defs.component in the
+// evidence schema (the validator has no if/then), and every crop it names must be a repo-relative .png path.
+export function checkEvidence(evidence, schema) {
+  const errors = [];
+  const sub = { $defs: schema.$defs, $ref: '#/$defs/component' };
+  (evidence.candidates ?? []).forEach((c, i) => {
+    if (c.kind !== 'component') return;
+    const at = `candidates[${i}] (${c.id ?? 'component'})`;
+    for (const e of validate(sub, c.value)) errors.push(`${at}.value${e.startsWith('(root)') ? e.slice(6) : '.' + e}`);
+    const crops = [c.value?.default?.crop, ...Object.values(c.value?.states ?? {}).map((s) => s?.crop)].filter(Boolean);
+    for (const f of crops) if (!/^[^/][^:]*\.png$/.test(f) || f.split('/').includes('..')) errors.push(`${at}: crop "${f}" must be a repo-relative .png path`);
+  });
+  return errors;
+}
+
 // Cross-field checks for tokens.json. Only core holds literals; semantic and theme values must be
 // {core.…} or {semantic.…} references that resolve. Returns "path: message" strings.
 const REF = /^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/;

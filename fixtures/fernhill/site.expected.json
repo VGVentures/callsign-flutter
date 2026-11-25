@@ -1,0 +1,10 @@
+{
+  "$comment": "What collection must find on fixtures/fernhill/site. Checked by test/collect.test.mjs (ported from callsign-brand-forge).",
+  "colors": ["#8F4516", "#2B1B12", "#FBF6EE", "#EFE4D2", "#4A3020"],
+  "noiseColors": ["#6EC1E4", "#61CE70"],
+  "fonts": ["Lora", "Source Sans 3"],
+  "noiseFonts": ["Roboto"],
+  "logo": "logo.svg",
+  "decoy": "partner-badge.svg",
+  "adapter": "wordpress"
+}

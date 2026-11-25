@@ -1,0 +1,110 @@
+/* Fernhill Coffee web app (fictional). Every component here has states the component collector must find. */
+:root { --ink: #2B1B12; --cream: #FBF6EE; --oat: #EFE4D2; --ember: #8F4516; --ember-dark: #6E340F; --moss: #4F6B3A; --berry: #A8322A; --sky: #2F6690; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { font-family: 'Lora', Georgia, serif; margin: 0 0 12px; }
+main { padding: 24px 32px 96px; }
+section { margin-bottom: 32px; }
+
+/* App bar */
+.app-bar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; background: var(--ink); color: var(--cream); }
+.app-bar a { color: var(--cream); text-decoration: none; margin-left: 16px; }
+
+/* Buttons: three variants, every state */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 2px solid transparent; border-radius: 22px; font: 700 15px/1 'Source Sans 3', system-ui, sans-serif; letter-spacing: 0.02em; cursor: pointer; text-decoration: none; transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms; }
+.btn-primary { background: var(--ember); color: var(--cream); }
+.btn-primary:hover { background: var(--ember-dark); }
+.btn-primary:active { background: var(--ink); }
+.btn-secondary { background: transparent; color: var(--ember); border-color: var(--ember); }
+.btn-secondary:hover { background: #8F45161F; }
+.btn-secondary:active { background: #8F451633; }
+.btn-ghost { background: transparent; color: var(--ink); padding: 0 12px; }
+.btn-ghost:hover { background: var(--oat); }
+.btn-ghost:active { background: #E2D3BC; }
+.btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.btn:disabled, .btn.is-disabled { background: var(--oat); color: #7A5A45; border-color: transparent; cursor: not-allowed; }
+.btn svg { width: 18px; height: 18px; }
+/* Not a button: a layout wrapper whose class contains "btn". */
+.btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+/* A div acting as a button. */
+.action { display: inline-block; padding: 10px 16px; background: var(--moss); color: var(--cream); border-radius: 8px; cursor: pointer; }
+.action:hover { background: #3E5530; }
+.action:focus-visible { outline: 3px solid var(--sky); }
+/* A link drawn as a button with no button class at all. */
+a.order-link { display: inline-block; padding: 12px 24px; background: var(--ink); color: var(--cream); border-radius: 4px; text-decoration: none; font-weight: 700; }
+a.order-link:hover { background: #4A3020; }
+
+/* Text fields */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; max-width: 360px; }
+.field label { font-weight: 600; font-size: 14px; }
+.input { height: 48px; padding: 0 14px; border: 1px solid #7A5A45; border-radius: 8px; background: #FFFFFF; color: var(--ink); font: 400 16px 'Source Sans 3', system-ui, sans-serif; }
+.input:hover { border-color: var(--ink); }
+.input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px #2F669040; }
+.input:disabled { background: var(--oat); color: #7A5A45; border-color: #E2D3BC; }
+.input[aria-invalid="true"] { border-color: var(--berry); box-shadow: 0 0 0 1px var(--berry); }
+.helper { font-size: 13px; color: #7A5A45; }
+.helper.error { color: var(--berry); }
+.search input { height: 40px; padding: 0 16px 0 40px; border: none; border-radius: 20px; background: var(--oat); font-size: 15px; }
+.search input:focus { outline: 2px solid var(--sky); background: #FFFFFF; }
+
+/* Custom checkbox: the native input is visually hidden; the box draws it. */
+.check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; margin-right: 24px; }
+.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.check .box { width: 20px; height: 20px; border: 2px solid #7A5A45; border-radius: 4px; background: #FFFFFF; }
+.check:hover .box { border-color: var(--ink); }
+.check input:checked + .box { background: var(--ember); border-color: var(--ember); }
+.check input:focus-visible + .box { outline: 3px solid var(--sky); outline-offset: 2px; }
+.check input:disabled + .box { background: var(--oat); border-color: #E2D3BC; }
+/* Native radios with an accent color. */
+input[type="radio"] { accent-color: var(--ember); width: 20px; height: 20px; }
+
+/* Switch: a button with role=switch. */
+.switch { position: relative; width: 52px; height: 32px; border: 2px solid #7A5A45; border-radius: 16px; background: var(--oat); cursor: pointer; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #7A5A45; }
+.switch[aria-checked="true"] { background: var(--moss); border-color: var(--moss); }
+.switch[aria-checked="true"]::after { left: 26px; background: #FFFFFF; }
+.switch:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* Chips */
+.chip { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid #E2D3BC; border-radius: 8px; background: #FFFFFF; color: var(--ink); font-size: 14px; cursor: pointer; margin-right: 8px; }
+.chip:hover { background: var(--oat); }
+.chip[aria-pressed="true"] { background: #4A3020; color: var(--cream); border-color: #4A3020; }
+.vintage { font-style: italic; } /* contains "tag" in no token: not a chip */
+
+/* Badge, avatar, divider */
+.badge { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 10px; background: var(--berry); color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--moss); color: var(--cream); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+hr { border: none; border-top: 1px solid #E2D3BC; margin: 24px 0; }
+
+/* Cards */
+.card { background: #FFFFFF; border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px #2B1B1214, 0 2px 8px #2B1B120F; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+.card:hover { box-shadow: 0 4px 16px #2B1B1229; }
+.card__title { font-family: 'Lora', Georgia, serif; font-size: 20px; font-weight: 700; }
+.cards { display: flex; gap: 16px; flex-wrap: wrap; }
+article.product { border: 1px solid #E2D3BC; border-radius: 12px; padding: 16px; background: var(--cream); max-width: 280px; }
+
+/* List tiles */
+.settings { list-style: none; padding: 0; margin: 0; max-width: 480px; }
+.list-item { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid #E2D3BC; cursor: pointer; }
+.list-item:hover { background: var(--oat); }
+
+/* Tabs */
+[role="tablist"] { display: flex; gap: 4px; border-bottom: 1px solid #E2D3BC; margin-bottom: 16px; }
+[role="tab"] { padding: 12px 16px; border: none; background: none; color: #7A5A45; font: 600 15px 'Source Sans 3', system-ui, sans-serif; cursor: pointer; border-bottom: 3px solid transparent; }
+[role="tab"]:hover { color: var(--ink); }
+[role="tab"][aria-selected="true"] { color: var(--ember); border-bottom-color: var(--ember); }
+
+/* Toast and dialog */
+.toast { position: fixed; right: 24px; bottom: 24px; padding: 14px 18px; border-radius: 8px; background: var(--ink); color: var(--cream); box-shadow: 0 6px 24px #2B1B1240; }
+dialog.dialog { border: none; border-radius: 24px; padding: 24px; background: #FFFFFF; color: var(--ink); box-shadow: 0 12px 40px #2B1B124D; max-width: 400px; }
+.hidden-btn { display: none; }
+
+/* Bottom nav: only on phones. */
+.tab-bar { display: none; }
+@media (max-width: 600px) {
+  main { padding: 16px 16px 96px; }
+  .tab-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 64px; background: #FFFFFF; border-top: 1px solid #E2D3BC; justify-content: space-around; align-items: center; }
+  .tab-bar a { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #7A5A45; font-size: 12px; text-decoration: none; padding: 4px 12px; }
+  .tab-bar a[aria-current="page"] { color: var(--ember); font-weight: 700; }
+  .toast { left: 16px; right: 16px; bottom: 80px; }
+}

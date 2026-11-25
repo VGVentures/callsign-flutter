@@ -6,3 +6,6 @@ coverage/
 # alchemist writes failure diffs here
 **/test/**/failures/
 .flutter-plugins-dependencies
+# callsign-flutter engine (Node): Playwright for the collectors, and scratch space for unpacked packages
+node_modules/
+.forge-tmp/

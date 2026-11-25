@@ -1,0 +1,3 @@
+/* Third-party reviews widget: not brand. Uses builder default colors. */
+.rv-widget { background: #6EC1E4; color: #54595F; font-family: 'Roboto', sans-serif; padding: 12px; border-radius: 10px; }
+.rv-widget button { background: #61CE70; color: #FFFFFF; border-radius: 3px; }

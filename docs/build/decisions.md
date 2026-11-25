@@ -139,3 +139,51 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** toasts, badges and banners (M5) put text on status colors, and the text color should come from the brand. The verifier found the catalog borrowing `on-primary`, which can be unreadable. Synthesis (M4) fills them from evidence or derives and flags them.
 - **Cost to change:** low now, medium after M4.
 - **Confirm?** no (owner chose 2026-11-25)
+
+### D18 · `test/challenge-site` is the component challenge site; the bot wall is `test/bot-wall-site`
+- **Phase:** M3
+- **Decision:** the M3 gate's `test/challenge-site` is a new fictional Fernhill web app (home, shop, profile) built to challenge the component collector: three button variants with every state, a `div[role=button]`, a link drawn as a button with no button class, custom checkboxes with a hidden native input, native radios, a `role=switch` with a `::after` thumb, chips, tabs, cards (by class and an `<article>`), list tiles, a closed `<dialog>`, a toast, a phone-only bottom nav, and look-alikes that must be skipped (`btn-group`, `cards`, `card__title`, `vintage`, a `display:none` button). Its expectations live in `test/challenge-site.expected.json`. brand-forge's `test/challenge-site` (a bot-challenge page) is ported as `test/bot-wall-site`, and brand-forge's single-brand site (for the token collector) as `fixtures/fernhill/site` with `fixtures/fernhill/site.expected.json`.
+- **Alternatives:** keep brand-forge's name for the bot wall and call the component site something else (the gate in PLAN.md names `test/challenge-site` and expects components there, but in brand-forge that path is the bot wall, which has none).
+- **Why:** the gate as written expects button/input/card candidates from `test/challenge-site`; the bot wall can't provide them. Read literally, the name fits a site that challenges the collector.
+- **Cost to change:** low (a rename).
+- **Confirm?** no (owner confirmed 2026-11-25)
+
+### D19 · How component states are read: forced pseudo-classes, then observed instances, then reverted attributes
+- **Phase:** M3
+- **Decision:** `collect/components.mjs` clusters candidates by their default-state computed styles (one cluster = one variant) at 1440 and 390 wide. Hover, focus and pressed are forced with `CSS.forcePseudoState` over CDP, with transitions frozen; focus is only forced on focusable elements and only on the control itself. Disabled, selected and error come from an instance already in that state (matched to its variant by class overlap ≥ 0.5 after dropping state tokens), else from setting the attribute (`disabled`, `checked`, `aria-checked/pressed/selected/current`, `aria-invalid`) on the variant's element and reverting it right after the read. Each state records only the changed properties plus a crop; tried states with no change are listed in `unchanged`. A closed native `<dialog>` is opened with `show()` (focus removed) and closed again. Nothing is clicked, typed or submitted.
+- **Alternatives:** real pointer and keyboard events (Playwright hover/focus: triggers menus, tooltips and scripts, and leaves the page changed); only observed states (most sites never show a disabled or error state on a public page); screenshot diffs without computed styles (no values for synthesis).
+- **Why:** forced pseudo-classes read exactly what the CSS says for each state without running page scripts, and the attribute fallback finds disabled and error styles that public pages rarely show. The `how` field keeps forced and observed evidence apart, so synthesis can weigh them.
+- **Cost to change:** low.
+- **Confirm?** no (owner confirmed 2026-11-25: setting and reverting attributes in the collector's own browser is allowed)
+
+### D20 · The `component` evidence kind and its value shape
+- **Phase:** M3
+- **Decision:** a component variant is a `component` candidate whose value matches `$defs.component` in `evidence.schema.json`: `id` (`<type>-<hash>`), `type` (open vocabulary; the collector uses the v1 core set plus `tabs`, `tab`, `nav-item`, `sheet`), `hint`, `why`, `classes`, `viewports`, `box`, `anatomy`, `default.{styles,pseudo,transition,crop}`, `states.<state>.{how,changed,crop,where,native}`, `unchanged`, `onlyIn`, `opened`, and `figma` for Figma-sourced ones. Colors are `#RRGGBB` or `#RRGGBBAA`; lengths stay CSS strings. The validator has no `if/then`, so `checkEvidence` (in `lib/schema.mjs`, run by `validate.mjs` and `merge-evidence.mjs`) checks component values and that crops are repo-relative PNGs. The collector also emits `spacing` (padding, gap) and `size` (control height) candidates read off each variant. Figma component sets and hand-collected components (app screenshots, logged-in apps, docs) use the same shape.
+- **Alternatives:** components as a separate file outside evidence.json; one candidate per state.
+- **Why:** one shape for every source means M4's spec step reads one kind; merge, ids, citations and redirects work unchanged.
+- **Cost to change:** medium after M4.
+- **Confirm?** no
+
+### D21 · Every website gets two collectors, and merge-evidence expects both
+- **Phase:** M3
+- **Decision:** for each configured URL, merge-evidence expects a `<brand>:web:<host>` and a `<brand>:components:<host>` partial and reports a missing one as `failed`. A partial now stands in for an expected source only with the same collector (second id segment), so a components partial can no longer hide a missing web partial of the same URL (it could in brand-forge's matching by ref). Component folders replace a port's `:` with `-` (Windows paths).
+- **Alternatives:** fold component collection into `web.mjs` (one crawl, but a 340-line collector doubles and its tests get slower to iterate on); make component collection optional.
+- **Why:** the Phase 1 gate must see when component evidence is missing, the same way it sees a failed web source.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D22 · Playwright is a dev dependency of the plugin and of every generated repo
+- **Phase:** M3
+- **Decision:** the plugin's `package.json` and the generated repo's (written by the scaffold) list `playwright` under `devDependencies`, with `preflight`, `collect:web`, `collect:components`, `collect:assets` and `collect:merge` scripts. Without it, the collectors fail with an install hint and every other step runs. The generated `.gitignore` adds `node_modules/` and `.forge-tmp/`. `preflight.mjs` now requires node, git, flutter and dart, and warns for very_good_cli, gh and Playwright.
+- **Alternatives:** a global Playwright install; Playwright as a runtime dependency.
+- **Why:** CLAUDE.md allows Playwright as the engine's one dependency; collection is a research-time tool, not something the Flutter package needs.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D23 · A state counts only when the site's own CSS draws it
+- **Phase:** M3 (verifier fix round 1)
+- **Decision:** for every state read, the collector also asks CDP (`CSS.getMatchedStylesForNode`) which author-origin rules match the element (its pseudo-elements and ancestors too). A state whose styles changed but matched no new author rule (stylesheet rules, plus inline `style` attributes, which script-driven apps use per state) is the browser's own styling (Chrome's grey disabled text, its focus ring) and goes to `unchanged` and `browserDefault`. A pressed state whose only new rules are the hover ones goes to `unchanged` (the site has no `:active` style). A native checkbox or radio's selected state is kept anyway (`native: true`). Pages are opened with `bypassCSP` so the collector's freeze stylesheet works under a strict `style-src`.
+- **Alternatives:** compare against a page with author CSS stripped (two renders per state); keep browser-default states and let synthesis sort them out.
+- **Why:** the verifier found UA disabled colors and focus rings recorded as brand states, and pressed crops identical to hover. Synthesis would have turned Chrome's defaults into the brand's tokens.
+- **Cost to change:** low.
+- **Confirm?** no

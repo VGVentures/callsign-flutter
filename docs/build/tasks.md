@@ -7,7 +7,7 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 |---|---|---|
 | Builder subagents running at once | 2 | 0 |
 | Builder spawns, whole build | 10 | 0 |
-| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round |
+| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round |
 | Eval runs | 12 (+6 retry) | 0 |
 
 ## M0 · Bootstrap — done
@@ -70,15 +70,22 @@ Carry into M3+:
 - PLAN.md's per-repo `dart run widgetbook` web build is not in `npm test` yet; it belongs to M6's verify.
 - The reference repo is checked for template and generated files only; it carries no `scripts/`, `schema/`, `package.json` or `brand.config.json` copy.
 
-## M3 · Research port + component collector — todo
+## M3 · Research port + component collector — done
 | Task | Status |
 |---|---|
-| Port collect/{web,assets,sample-image,merge-evidence}.mjs, preflight, research references, source-researcher agent | todo |
-| `collect/components.mjs` (candidates, forced states via CDP, crops) + `component` evidence kind | todo |
-| Figma component-set reference | todo |
-| `test/challenge-site` + collect test | todo |
+| Port collect/{web,assets,sample-image,merge-evidence}.mjs, preflight, research references, source-researcher agent | done |
+| `collect/components.mjs` (candidates, forced states via CDP, crops) + `component` evidence kind | done |
+| Figma component-set reference | done |
+| `test/challenge-site` + collect test | done |
 
 **Gate:** the collect test against `test/challenge-site` finds button/input/card candidates with their states.
+
+**Gate result: PASS** (2026-11-25). `npm run verify` from a clean `out/`: validate ok, leak-check clean (210 files), then every suite: collectors 8/8 (web on `fixtures/fernhill/site`, merge ids and redirects, bot wall, asset folder and zip, sample-image), component collector 36/36 (25 variants of 19 types on `test/challenge-site` at 1440 and 390, each with exactly the expected states, how each was read, crops, `browserDefault` lists; look-alikes skipped; strict-CSP page; inline-style states; evidence validates with `checkEvidence`), scaffold 9/9, and pub get / analyze / test of the reference repo and both scaffolds (unchanged from M2). Verifier (fresh context): FAIL on the first pass (strict CSP, containers taking children's states, a lost crop, browser-default styles recorded as brand states, pressed copying hover, radio group revert, a test that ignored extra states); one fix round (D23, P-20), then PASS on all six findings, with one new low finding (inline-style states read as browser defaults), fixed and tested, and cosmetic leftovers in `assets.mjs`, removed.
+
+Carry into M4+:
+- Component evidence: weigh `observed` over `attribute`; `unchanged` and `browserDefault` mean the site has no style for that state (D19, D20, D23).
+- Owner settled 2026-11-25: D18 and D19 confirmed; the orchestrator's intake gets an optional question for public form and settings pages, passed to the collectors as `--paths` (P-17); family-wide asset packages stay refused until multi-brand is in scope.
+- Third-party widgets are collected as real components; researchers mark them `noise` (references/components.md).
 
 ## M4 · Synthesis + component specs — todo
 | Task | Status |

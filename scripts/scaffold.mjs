@@ -142,7 +142,15 @@ const GENERATED_PACKAGE_JSON = (vars) => ({
     validate: 'node scripts/validate.mjs',
     'check:no-material': 'node scripts/checks/no-material.mjs',
     verify: 'npm run validate && npm run tokens -- --strict && npm run check:no-material && flutter analyze && (cd packages/' + vars.package + ' && flutter test) && (cd apps/widgetbook && flutter test)',
+    preflight: 'node scripts/preflight.mjs',
+    'collect:web': 'node scripts/collect/web.mjs',
+    'collect:components': 'node scripts/collect/components.mjs',
+    'collect:assets': 'node scripts/collect/assets.mjs',
+    'collect:merge': 'node scripts/collect/merge-evidence.mjs',
   },
+  // The collectors' only dependency (CLAUDE.md: zero runtime dependencies except Playwright). Optional: without it,
+  // web sources fail with an install hint and every other step still runs.
+  devDependencies: { playwright: '^1.65.1' },
 });
 
 export async function scaffold({ config: configPath, tokens: tokensPath, out, update = false, pubGet = true, log = console.log }) {

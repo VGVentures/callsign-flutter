@@ -1,5 +1,5 @@
 // Color math for the token build: hex parsing and WCAG 2.x contrast. Zero dependencies.
-// Ported from callsign-brand-forge's lib/color.mjs (contrast part only).
+// Ported from callsign-brand-forge's lib/color.mjs (parsing, normalizing and contrast; the collectors use normHex).
 
 export function parseHex(hex) {
   let x = String(hex).trim().replace(/^#/, '');
@@ -8,6 +8,8 @@ export function parseHex(hex) {
   return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16) / 255);
 }
 export const isHex = (v) => typeof v === 'string' && /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v.trim());
+/** #rgb, #rrggbb or #rrggbbaa to uppercase #RRGGBB (alpha dropped). */
+export const normHex = (hex) => '#' + parseHex(hex).map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 
 const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 export function luminance(hex) {

@@ -1,5 +1,5 @@
 {
-  "$comment": "Paths are globs relative to the repo root. Fixtures are synthetic brands, so they may hold hex values and font names. Real client terms go in the git-ignored .leak-terms file, never here. Review pages in skills/*/assets are the tool's own interface; nothing there reaches a generated repo.",
+  "$comment": "Paths are globs relative to the repo root. Fixtures are synthetic brands, so they may hold hex values and font names. Real client terms go in the git-ignored .leak-terms file, never here. Review pages in skills/*/assets are the tool's own interface; nothing there reaches a generated repo. engine/scripts/adapters holds CMS/framework factory defaults that the collectors flag as noise (never brand values); engine/scripts/lib/zip.mjs holds ZIP format signatures that look like Dart color literals.",
   "skip": [
     "leak-check.config.json",
     "package-lock.json",
@@ -21,14 +21,17 @@
     "**/test/**",
     "**/*.test.mjs",
     "skills/*/assets/*.html",
-    "evals/**"
+    "evals/**",
+    "engine/scripts/adapters/**",
+    "engine/scripts/lib/zip.mjs"
   ],
   "fontAllowedIn": [
     "fixtures/**",
     "**/test/**",
     "**/*.test.mjs",
     "skills/*/assets/*.html",
-    "evals/**"
+    "evals/**",
+    "engine/scripts/adapters/**"
   ],
   "fonts": [
     "Poppins",

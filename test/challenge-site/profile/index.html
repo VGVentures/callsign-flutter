@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="style-src 'self'; script-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/vendor/widget.css"><title>Profile | Fernhill Coffee</title></head>
+<body><header class="app-bar"><strong>Fernhill</strong><nav><a href="/shop/">Shop</a><a href="/profile/">Profile</a></nav></header>
+<main>
+<section><h1>Profile</h1>
+<div class="field"><label for="name">Name</label><input id="name" class="input" type="text" placeholder="Your name"></div>
+<div class="field"><label for="email">Email</label><input id="email" class="input" type="email" value="not-an-email" aria-invalid="true" aria-describedby="email-help"><span id="email-help" class="helper error">Enter a valid email address.</span></div>
+<div class="field"><label for="member">Member number</label><input id="member" class="input" type="text" value="FH-0042" disabled></div>
+</section>
+<section>
+<label class="check"><input type="checkbox" checked><span class="box"></span>Email receipts</label>
+<label class="check"><input type="checkbox"><span class="box"></span>Text me when ready</label>
+<label class="check"><input type="checkbox" disabled><span class="box"></span>Paper receipts</label>
+</section>
+<section>
+<label><input type="radio" name="size" checked> Small</label> <label><input type="radio" name="size"> Large</label>
+</section>
+<section><span id="notif">Notifications</span> <button class="switch" role="switch" aria-checked="true" aria-labelledby="notif"></button>
+<span id="promo">Offers</span> <button class="switch" role="switch" aria-checked="false" aria-labelledby="promo"></button></section>
+<hr>
+<ul class="settings">
+  <li class="list-item"><span class="avatar">JR</span><span>Profile</span></li>
+  <li class="list-item"><span>Payment methods</span></li>
+  <li class="list-item"><span>Order history</span></li>
+</ul>
+</main>
+<nav class="tab-bar" aria-label="Main"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2"/></svg>Home</a><a href="/shop/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2"/></svg>Shop</a><a href="/profile/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2"/></svg>Profile</a></nav>
+</body></html>
