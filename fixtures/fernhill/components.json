@@ -143,8 +143,9 @@
         ]
       },
       "behavior": [
+        "API: label (required String), onPressed (required, nullable VoidCallback), variant (default primary), size (default medium), leading (Widget?), trailing (Widget?), expand (default false), statesController, focusNode, autofocus (default false).",
         "Disabled when onPressed is null.",
-        "Icons take the label's foreground and are sized to the label's line.",
+        "Icons take the label's foreground and are sized to the label's unscaled line: iconSizeFor(label.text-style), with no text scaling applied to the icon (icons do not follow text scale yet; a foundation gap).",
         "expand fills the available width; otherwise the button hugs its content.",
         "Takes an optional WidgetStatesController so goldens and the catalog can force hover, focus and pressed (D12)."
       ],
@@ -275,7 +276,7 @@
       "behavior": [
         "API: controller, focusNode, label, placeholder, helperText, errorText, enabled (default true), readOnly, obscureText, autofocus, keyboardType, textInputAction, textCapitalization, autofillHints, maxLines (default 1; 1 when obscureText), minLines, maxLength, onChanged, onSubmitted, onEditingComplete, prefix, suffix, statesController.",
         "Built on EditableText with the brand text selection controls and context menu (foundation). The background cursor color is placeholder.foreground.",
-        "field.padding-x and field.padding-y are the padding inside the thickest border (border-width.focus-ring). At rest, with the thinner field.border-width, add the difference (focus-ring minus control) to both, so the text never moves when the border thickens.",
+        "A border takes no layout space (it paints over the box edge). In every state, inset the content by border-width.focus-ring plus field.padding-x across and field.padding-y down, so the box keeps its size and the text never moves when the border thickens.",
         "A non-null errorText puts the field in its error state and replaces the helper text. When focus and error are both active, error wins: states apply in the order listed in states.",
         "Disabled dims every text, icon and border color (label, input, placeholder, message, prefix and suffix icons, field border) by semantic.state.disabled; the field background and the state-layer color are not dimmed. Disabled also makes the input read-only and turns off selection.",
         "The selection highlight is input.selection-color at semantic.state.selection.",
@@ -367,6 +368,7 @@
         ]
       },
       "behavior": [
+        "API: child (required), variant (default elevated), onTap (VoidCallback?), semanticLabel (String?), statesController, focusNode.",
         "States show only when onTap is set; a card without onTap is not focusable.",
         "Sets the default text color of its content to content.foreground."
       ],

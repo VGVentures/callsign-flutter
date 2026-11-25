@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, readdir, rm, access, mkdir } from 'node:fs/promises';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scaffold, sortDirectives, sortPubDependencies, templateVars, render } from '../scripts/scaffold.mjs';
+import { scaffold, bootstrap, sortDirectives, sortPubDependencies, templateVars, render } from '../scripts/scaffold.mjs';
 import { fixtures } from './lib/fixtures.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +48,27 @@ await test('templateVars derives Dart-safe names and rejects unsafe ones', async
   assert.throws(() => templateVars({ ...cfg, brands: [{ ...cfg.brands[0], name: 'A "quoted" name' }] }), /may not contain quotes/);
   assert.throws(() => templateVars({ ...cfg, repo: { name: 'quay_ui' } }), /clashes with a workspace package name/);
   assert.throws(() => render('{{nope}}', {}), /Unknown template placeholder \{\{nope\}\}/);
+});
+
+await test('--engine-only bootstraps a repo before tokens exist; the full scaffold then keeps research and records', async () => {
+  const north = (await fixtures()).find((f) => f.name === 'north-quay');
+  const dir = join(ROOT, 'out/test/_bootstrap');
+  await rm(dir, { recursive: true, force: true });
+  await bootstrap({ config: north.config, out: dir, log: () => {} });
+  for (const rel of ['scripts/collect/web.mjs', 'scripts/docs/build.mjs', 'schema/gaps.schema.json', 'package.json', 'brand.config.json', '.forge/state.json', 'docs/build/decisions.md', 'docs/build/process-log.md']) assert.ok(await exists(join(dir, rel)), rel);
+  assert.equal(await exists(join(dir, 'packages')), false);
+  // Phases 1-3 write here; a bootstrap rerun and the full scaffold keep it.
+  await mkdir(join(dir, 'research/x'), { recursive: true });
+  await writeFile(join(dir, 'research/x/candidates.json'), '{}');
+  await writeFile(join(dir, '.forge/state.json'), '{"version":1,"phases":{"0":{"status":"done"}}}\n');
+  await bootstrap({ config: north.config, out: dir, log: () => {} });
+  await scaffold({ config: north.config, tokens: north.tokens, out: dir, pubGet: false, log: () => {} });
+  assert.ok(await exists(join(dir, 'packages/quay_ui/lib/quay_ui.dart')));
+  assert.equal(await readFile(join(dir, 'research/x/candidates.json'), 'utf8'), '{}');
+  assert.match(await readFile(join(dir, '.forge/state.json'), 'utf8'), /"done"/);
+  // Once the package exists, neither a bootstrap nor a fresh scaffold may write over it.
+  await assert.rejects(bootstrap({ config: north.config, out: dir, log: () => {} }), /not a bootstrapped repo/);
+  await assert.rejects(scaffold({ config: north.config, tokens: north.tokens, out: dir, pubGet: false, log: () => {} }), /is not empty/);
 });
 
 await test('bad inputs fail before anything is written', async () => {

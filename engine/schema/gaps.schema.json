@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "callsign-flutter/gaps@1",
+  "title": "callsign-flutter gaps backlog",
+  "description": "docs/gaps.json in a generated repo: everything the design system does not cover yet. `npm run docs` seeds entries it can derive (component gaps, known foundation limits, failing contrast, missing font files, failed sources, logos) keyed by `key`, and keeps every field an author changed. Entries without a seed `key` are authored. DESIGN.md's gaps section is generated from this file.",
+  "type": "object",
+  "required": ["version", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "type", "priority", "owner", "detail"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^G-[0-9]{2,}$" },
+          "key": { "type": "string", "minLength": 1, "description": "Seed key (`component:checkbox`, `foundation:ios-back-swipe`...). Absent on authored gaps." },
+          "title": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["component", "foundation", "asset", "accessibility", "evidence", "decision", "content"] },
+          "priority": { "enum": ["high", "medium", "low"], "description": "high blocks correct use; medium degrades quality; low is polish." },
+          "owner": { "type": "string", "minLength": 1, "description": "A role (design lead, app team), never a person." },
+          "detail": { "type": "string", "minLength": 1, "description": "What was observed, where, and what closes the gap. Cite evidence ids." },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "status": { "enum": ["open", "closed"], "default": "open", "description": "A seeded gap whose cause is gone is closed by `npm run docs`, never deleted." }
+        }
+      }
+    }
+  }
+}

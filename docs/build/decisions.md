@@ -252,3 +252,59 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** the requester must settle specs before builders write widgets, and an approximate render is enough to catch a wrong color or radius.
 - **Cost to change:** low.
 - **Confirm?** no
+
+### D32 · A spec's constructor is an `API:` line in `behavior`
+- **Phase:** M5
+- **Decision:** every spec states its full constructor as the first `behavior` line, `API: name (type, default), …` in parameter order. Builders follow it exactly; the generated skill's `references/components.md` shows it as the constructor. Fernhill's button and card specs gained one (text-field already had it, P-27).
+- **Alternatives:** a structured `api` field in `component.schema.json` (name, type, required, default per parameter) that `checkComponents` could verify; leave the API to builders (then goldens written against one API can't run against another).
+- **Why:** the M5 gate runs the reference's golden tests against rebuilt widgets, so the constructor is part of what must match, and builders never see the reference. A prose line needed no schema change before the gate.
+- **Cost to change:** low now (three fixture specs, one reference line); medium after real runs produce specs.
+- **Confirm?** no (owner confirmed 2026-11-25: keep the prose line for M5; add a structured `api` field in M6 alongside the verifier)
+
+### D33 · The M5 gate runs the reference repo's own tests against rebuilt widgets
+- **Phase:** M5
+- **Decision:** `scripts/rebuild-gate.mjs prepare` scaffolds fernhill with its specs and no widgets; builders work there. `check` copies the result, adds the reference repo's widget tests and its committed CI goldens under `test/src/reference_gate/`, and runs them without `--update-goldens`. The three golden files gate; the reference behavior tests are reported (they find widgets by tree position). `test/rebuild-gate.test.mjs` proves the harness both ways in `npm test`: the reference widgets pass, and one wrong radius fails only the button goldens.
+- **Alternatives:** compare the builders' own golden PNGs with the reference PNGs (their scenarios, labels and layout differ, so pixels never line up); compare Dart source (says nothing about rendering).
+- **Why:** "the goldens match" only means something with identical scenarios; the reference tests are those scenarios.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D34 · Generated docs: `npm run docs` fills regions; authors write around them
+- **Phase:** M5
+- **Decision:** `engine/scripts/docs/build.mjs` (in every generated repo as `npm run docs` / `docs:check`): (1) seeds `docs/gaps.json` (`schema/gaps.schema.json`) with every gap it can derive (component gaps, unreviewed specs, derived variants, the foundation limits from P-09, font families without files, unbundled logos (D30), failing contrast, a derived dark theme, failed sources), keyed so authored edits survive, ids stay stable and vanished causes close rather than disappear; (2) creates DESIGN.md (ten numbered sections: overview, color, typography, spacing, shape, states and motion, components, accessibility, usage, gaps) and fills its `<!-- generated:* -->` tables; (3) creates `.claude/skills/<brand>-flutter-ui/SKILL.md` (generated rules and catalog regions, authored recipes) with fully generated `references/components.md` and `references/tokens.md`. `--check` fails on stale or missing files, renumbered headings, a section without prose, and values or placeholders outside regions. It is not part of the generated repo's `npm run verify` yet (a fresh scaffold has no prose); the orchestrator's Phase 4 gate runs it.
+- **Alternatives:** brand-forge's YAML front matter plus schema-numbered sections (heavier, built for a guidelines site we dropped); agents write DESIGN.md freehand (values drift from tokens).
+- **Why:** values come from tokens and specs, so they can't drift; prose stays human; the gaps backlog has one source for DESIGN.md and the review.
+- **Cost to change:** low.
+- **Confirm?** no (owner confirmed 2026-11-25: section list and default priorities as proposed)
+
+### D35 · Phase 0 bootstraps the engine before tokens exist
+- **Phase:** M5
+- **Decision:** `scaffold.mjs --engine-only --config <c> --out <out>` writes the engine, `package.json`, `brand.config.json`, `.forge/state.json` and `docs/build/{decisions,process-log}.md`. A full scaffold accepts a directory that has `.forge/state.json` and no `packages/<pkg>`, keeping research, tokens, specs and records. Both refuse a repo whose package exists.
+- **Alternatives:** run collectors from the plugin folder and copy results in later (two roots for every script); scaffold with placeholder tokens (writes Dart that is wrong until Phase 4).
+- **Why:** the research and synthesis skills already run every command inside `<out>`; the scaffold required tokens, so Phase 0 could not create it (P-28).
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D36 · Builders work from the spec alone, one family each
+- **Phase:** M5
+- **Decision:** `agents/component-builder.md` (opus) builds the spec ids it is given: widget, barrel export, behavior/semantics/guideline tests, goldens (fixed file names and matrix, `references/testing.md`), Widgetbook use-cases. It never reads `research/`, never edits template, generated or input files, and reports every spec line it could not implement literally. The orchestrator groups specs into seven families and fixes spec problems in the spec, then rebuilds that family once.
+- **Alternatives:** one builder per component (more agents than the cap allows for 19 types); builders read the evidence crops (specs stop being the contract and the review loses its meaning).
+- **Why:** the component review settles specs with the requester; if builders could reinterpret the evidence, the review would not decide what ships.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D37 · Until M6's verifier exists, Phase 5 runs its checks in the orchestrator
+- **Phase:** M5
+- **Decision:** the orchestrator's Phase 5 names the checks (verify, docs:check, no Material, no literals in widgets, every spec has widget + golden + use-case, golden-vs-crop look) and records "no fresh-context verifier" as a gap until `agents/verifier.md` ships with Flutter criteria in M6.
+- **Alternatives:** port brand-forge's verifier now with web criteria (wrong checks).
+- **Why:** M6 owns the verifier; the command should not name an agent that does not exist without saying what happens meanwhile.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D38 · M1's text field keeps a constant inset; the reference was wrong, not the rebuild
+- **Phase:** M5 (gate)
+- **Decision:** the reference text field insets its content by `border-width.focus-ring` plus the field padding in every state. Before, it added `focus-ring − current border width`, assuming the border took layout space; a `BoxDecoration` border does not, so the focused and error boxes were 2px shorter than the resting one and the text moved 1px, against the spec's own "the text never moves". The three text-field goldens were regenerated, and the spec's padding line now says how a border behaves in Flutter.
+- **Alternatives:** keep M1 and write its shrink into the spec (a known layout bug becomes the contract).
+- **Why:** the builder implemented the spec's intent from the spec alone (P-32); the reference must match its spec for the gate to mean anything.
+- **Cost to change:** low.
+- **Confirm?** no (owner approved 2026-11-25)

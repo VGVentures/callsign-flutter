@@ -16,6 +16,7 @@ const targets = [
   ['tokens/tokens.json', 'tokens.schema.json', true, checkTokens],
   ['research/evidence.json', 'evidence.schema.json', false, checkEvidence],
   ['components/components.json', 'component.schema.json', false, null],
+  ['docs/gaps.json', 'gaps.schema.json', false, null],
 ];
 let bad = 0;
 for (const [file, schemaFile, required, extra] of targets) {
