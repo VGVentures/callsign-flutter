@@ -57,29 +57,14 @@ Widget _colors(BuildContext context) {
 
 Widget _type(BuildContext context) {
   final theme = BrandTheme.of(context);
-  final t = theme.typography;
-  final roles = <String, TextStyle>{
-    'display.lg': t.displayLg,
-    'display.md': t.displayMd,
-    'headline.lg': t.headlineLg,
-    'headline.md': t.headlineMd,
-    'title.lg': t.titleLg,
-    'title.md': t.titleMd,
-    'title.sm': t.titleSm,
-    'body.lg': t.bodyLg,
-    'body.md': t.bodyMd,
-    'body.sm': t.bodySm,
-    'label.lg': t.labelLg,
-    'label.md': t.labelMd,
-    'label.sm': t.labelSm,
-  };
+  final roles = theme.typography.roles;
   return SingleChildScrollView(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.spacing.gapSm,
       children: [
         for (final MapEntry(key: name, value: style) in roles.entries)
-          Text('$name  Fresh roast, daily', style: style),
+          Text('$name  The quick brown fox', style: style),
       ],
     ),
   );

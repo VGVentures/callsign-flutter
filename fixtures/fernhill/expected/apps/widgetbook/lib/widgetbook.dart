@@ -1,8 +1,6 @@
 import 'package:fernhill_ui/fernhill_ui.dart';
-import 'package:fernhill_widgetbook/use_cases/button.dart';
-import 'package:fernhill_widgetbook/use_cases/card.dart';
-import 'package:fernhill_widgetbook/use_cases/text_field.dart';
 import 'package:fernhill_widgetbook/use_cases/tokens.dart';
+import 'package:fernhill_widgetbook/use_cases/use_cases.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -14,11 +12,8 @@ class FernhillWidgetbook extends StatelessWidget {
   /// The catalog tree: tokens first, then atoms and molecules.
   static final List<WidgetbookNode> directories = [
     WidgetbookFolder(name: 'Tokens', children: tokenComponents),
-    WidgetbookFolder(
-      name: 'Atoms',
-      children: [buttonComponent, textFieldComponent],
-    ),
-    WidgetbookFolder(name: 'Molecules', children: [cardComponent]),
+    WidgetbookFolder(name: 'Atoms', children: atomComponents),
+    WidgetbookFolder(name: 'Molecules', children: moleculeComponents),
   ];
 
   /// Theme and text-scale switches.

@@ -7,7 +7,7 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 |---|---|---|
 | Builder subagents running at once | 2 | 0 |
 | Builder spawns, whole build | 10 | 0 |
-| Verifiers per milestone | 1 (+2 fix rounds) | 0 |
+| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round |
 | Eval runs | 12 (+6 retry) | 0 |
 
 ## M0 · Bootstrap — done
@@ -51,15 +51,23 @@ Carry into M2:
 - The scaffold must strip what `very_good create flutter_package` adds that a monorepo package does not want: per-package `.github/`, `coverage_badge.svg`, the MIT `LICENSE`, the example `src/<pkg>.dart` and its test (P-08).
 - Template files: everything under `lib/src/theme/` and `lib/src/foundation/`, `test/flutter_test_config.dart`, `test/helpers/`, `test/src/theme/`, `test/src/foundation/`, `test/src/no_material_test.dart`, the root and app pubspecs. Authored: `lib/src/widgets/`, widget tests and goldens, `apps/widgetbook/lib/use_cases/`.
 
-## M2 · Engine template + scaffold — todo
+## M2 · Engine template + scaffold — done
 | Task | Status |
 |---|---|
-| Extract M1 into `engine/flutter/` with `{{brand}}` placeholders | todo |
-| `scripts/scaffold.mjs` (very_good create + template render) | todo |
-| Dart token emitter + contrast report (`npm run tokens`) | todo |
-| `npm test`: scaffold every fixture, run `flutter analyze && flutter test` | todo |
+| Extract M1 into `engine/flutter/` with `{{brand}}` placeholders (`template/` always rewritten, `seed/` written once, D14) | done |
+| `scripts/scaffold.mjs` (template render, no `very_good create`, D14) | done |
+| Dart token emitter + contrast report (`npm run tokens`, D16) | done |
+| `npm test`: scaffold every fixture, run `flutter analyze && flutter test` | done |
+| Second fixture `north-quay` (light-only, other name shapes) | done |
 
 **Gate:** scaffolding each fixture gives a repo where `flutter analyze && flutter test` pass.
+
+**Gate result: PASS** (2026-11-25). `npm run verify` from a clean `out/`: validate ok (4 files), leak-check clean, schema/leak-check/no-material/token-emitter suites, scaffold suite 9/9 (fernhill template and generated files byte-identical to the reference repo, `--update` a no-op, bad inputs fail before any write); then pub get, `flutter analyze` (no issues) and `flutter test` for the reference repo (83 + 3), the fernhill scaffold (48 + 3) and the north-quay scaffold (47 + 1 skipped + 3). Each scaffold is `dart format` clean, and its own `npm run verify` passes. Verifier (fresh context): PASS on all 7 criteria, including the gate, brand-agnostic template, no Material, D08-only reads (a required-keys-only, light-only brand scaffolds and tests clean) and adversarial inputs. One fix round: a scaffold that rejected its inputs left a partial repo, so the token-name and font-file checks now run before the first write (tested).
+
+Carry into M3+:
+- The Widgetbook tokens page pairs `success`/`warning`/`info` with `on-primary` and uses a fixed tile width (verifier, minor; app code, not the package). Revisit when the schema gains `on-success`-style roles or in the M6 visual review.
+- PLAN.md's per-repo `dart run widgetbook` web build is not in `npm test` yet; it belongs to M6's verify.
+- The reference repo is checked for template and generated files only; it carries no `scripts/`, `schema/`, `package.json` or `brand.config.json` copy.
 
 ## M3 · Research port + component collector — todo
 | Task | Status |

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../engine/schema/brand.config.schema.json",
+  "version": 1,
+  "brands": [
+    {
+      "id": "north-quay",
+      "name": "North Quay Ferries",
+      "role": "Harbor ferry operator with a ticketing app and a timetable site.",
+      "urls": ["https://northquay.example/", "https://northquay.example/timetable"]
+    }
+  ],
+  "packageName": "quay_ui",
+  "platforms": ["ios", "android", "web"],
+  "darkMode": "none",
+  "iconSet": "none",
+  "fonts": [{ "family": "Quay Sans", "files": [], "licence": "fictional" }],
+  "direction": "Calm, legible, high contrast for outdoor use. Light theme only.",
+  "repo": { "name": "north-quay-design-system", "visibility": "private" }
+}

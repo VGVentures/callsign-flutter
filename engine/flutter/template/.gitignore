@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+pubspec.lock
+coverage/
+.DS_Store
+# alchemist writes failure diffs here
+**/test/**/failures/
+.flutter-plugins-dependencies

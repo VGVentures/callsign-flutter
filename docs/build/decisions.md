@@ -107,3 +107,27 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** `OverlayPortal` needs an `Overlay` ancestor, and `BrandApp.builder` sits above the navigator's overlay. A stack at that level already draws over every route and survives navigation.
 - **Cost to change:** low.
 - **Confirm?** no
+
+### D14 · The scaffold renders its own template; no `very_good create`
+- **Phase:** M2
+- **Decision:** `scripts/scaffold.mjs` writes the whole monorepo from `engine/flutter/` and never runs `very_good create`. `template/` files are template-owned and rewritten on every scaffold (`--update` included); `seed/` files (widget barrel `lib/src/widgets/widgets.dart`, `apps/widgetbook/lib/use_cases/use_cases.dart`, the package README) are written once and authored afterwards. After rendering, the scaffold re-sorts import runs and pubspec dependency blocks (their order depends on the package names) and runs `dart format`. The generated repo also gets `scripts/` and `schema/` (the engine) and a `package.json` with `tokens`, `validate`, `check:no-material` and `verify`.
+- **Alternatives:** `very_good create flutter_package` / `flutter_app --workspace` and then overlay the template, as PLAN.md said.
+- **Why:** every file `very_good create` makes is either replaced by the template or stripped (P-08), so it added a CLI dependency, network-dependent version drift and a slower scaffold for nothing. A self-rendered template is deterministic, so the reference repo can be checked byte for byte. very_good_cli stays the source for CI workflows (M6) and the analysis rules (very_good_analysis).
+- **Cost to change:** low.
+- **Confirm?** yes (deviates from PLAN.md's "very_good create for the package skeleton")
+
+### D15 · Template code reads only the D08 contract; catalog pages read token maps
+- **Phase:** M2
+- **Decision:** theme, foundation, their tests and the Widgetbook shell read only D08 keys. Things that vary per brand are read as data: `BrandTypography.roles` (a generated `Map<String, TextStyle>` in token order) drives the Widgetbook type page, and the theme test no longer asserts fernhill facts (light ≠ dark colors, a shared focus ring); the AnimatedBrandTheme test is skipped when the brand has no dark colors. With no `theme.dark` (`darkMode: none`), `BrandThemeData.dark` has the light tokens and a dark brightness.
+- **Alternatives:** a generated metadata class (`BrandTokens.hasDarkTheme`); emit the catalog pages per brand.
+- **Why:** the second fixture (light-only, sparse type roles) has to analyze and test with the same template.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D16 · Contrast report kinds
+- **Phase:** M2
+- **Decision:** `tokens/contrast.json` lists, per theme: `required` text pairs at 4.5:1 (on-surface on the three surfaces, on-surface-muted, on-primary, on-secondary, on-error, plus every extra `on-<role>`/`<role>` pair the brand defines), `advisory` non-text pairs at 3:1 against `surface` (focus-ring, outline, primary, error), and `forbidden` pairs from `rules.neverTextOn` (reported, never failing). `npm run tokens -- --strict` fails on a required pair; the generated repo's `verify` uses `--strict`.
+- **Alternatives:** fail on advisory pairs too; brand-forge's role-derived pair list.
+- **Why:** text contrast is a hard a11y floor; non-text contrast is often a brand trade-off and belongs in the findings review (P-07).
+- **Cost to change:** low.
+- **Confirm?** no

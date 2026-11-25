@@ -1,5 +1,5 @@
 name: fernhill_ui
-description: Fernhill Coffee's Material-free design system.
+description: "Fernhill Coffee's Material-free design system."
 version: 0.1.0+1
 publish_to: none
 resolution: workspace
