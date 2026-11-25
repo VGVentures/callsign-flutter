@@ -182,9 +182,21 @@
       "additionalProperties": false,
       "properties": { "lg": { "$ref": "#/$defs/typeRole" }, "md": { "$ref": "#/$defs/typeRole" }, "sm": { "$ref": "#/$defs/typeRole" } }
     },
+    "typeScaleMd": {
+      "type": "object",
+      "description": "A type scale whose md step is part of the foundation contract (D08).",
+      "required": ["md"],
+      "additionalProperties": false,
+      "properties": { "lg": { "$ref": "#/$defs/typeRole" }, "md": { "$ref": "#/$defs/typeRole" }, "sm": { "$ref": "#/$defs/typeRole" } }
+    },
+    "contractGroup": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/refLeaf" }
+    },
     "semantic": {
       "type": "object",
-      "required": ["color", "state", "type"],
+      "description": "Keys listed as required here are the foundation contract (D08): the template theme and foundation read them, so every brand defines them, from evidence or derived and flagged. Other keys are brand extras and become extra fields.",
+      "required": ["color", "state", "type", "spacing", "radius", "border-width", "elevation", "motion"],
       "additionalProperties": false,
       "properties": {
         "color": {
@@ -199,8 +211,8 @@
         },
         "state": {
           "type": "object",
-          "description": "State-layer opacities that replace Material ink: an overlay of the content color at this opacity.",
-          "required": ["hover", "pressed", "focus", "disabled"],
+          "description": "State-layer opacities that replace Material ink (an overlay of the content color at this opacity), plus the text-selection highlight and the scrim behind dialogs and sheets.",
+          "required": ["hover", "pressed", "focus", "disabled", "selection", "scrim"],
           "additionalProperties": { "$ref": "#/$defs/refLeaf" }
         },
         "type": {
@@ -211,14 +223,15 @@
             "display": { "$ref": "#/$defs/typeScale" },
             "headline": { "$ref": "#/$defs/typeScale" },
             "title": { "$ref": "#/$defs/typeScale" },
-            "body": { "$ref": "#/$defs/typeScale" },
-            "label": { "$ref": "#/$defs/typeScale" }
+            "body": { "$ref": "#/$defs/typeScaleMd" },
+            "label": { "$ref": "#/$defs/typeScaleMd" }
           }
         },
-        "spacing": { "$ref": "#/$defs/refGroup" },
-        "radius": { "$ref": "#/$defs/refGroup" },
-        "elevation": { "$ref": "#/$defs/refGroup" },
-        "motion": { "$ref": "#/$defs/refGroup" }
+        "spacing": { "$ref": "#/$defs/contractGroup", "required": ["inset-sm", "inset-md", "gap-sm", "gap-md"] },
+        "radius": { "$ref": "#/$defs/contractGroup", "required": ["control", "container"] },
+        "border-width": { "$ref": "#/$defs/contractGroup", "required": ["control", "focus-ring"] },
+        "elevation": { "$ref": "#/$defs/contractGroup", "required": ["overlay"] },
+        "motion": { "$ref": "#/$defs/contractGroup", "description": "Durations (into core.motion.duration) and easing (into core.motion.easing).", "required": ["state-change", "overlay", "easing"] }
       }
     }
   }

@@ -1,0 +1,26 @@
+name: fernhill_widgetbook
+description: Widgetbook catalog for fernhill_ui.
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+
+dependencies:
+  fernhill_ui:
+    path: ../../packages/fernhill_ui
+  flutter:
+    sdk: flutter
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+# The Widgetbook chrome uses Material icons. Only this catalog app may touch
+# Material; packages/*/lib may not (D02).
+flutter:
+  uses-material-design: true

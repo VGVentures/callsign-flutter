@@ -61,6 +61,23 @@ await test('checkTokens: semantic → semantic chains resolve, loops do not', ()
   has(checkTokens(t), /semantic\.color\.a: reference .* does not resolve/);
 });
 
+await test('foundation contract (D08): missing contract keys fail, extras pass', () => {
+  const t = structuredClone(tokens);
+  delete t.semantic.state.scrim;
+  delete t.semantic.radius.control;
+  delete t.semantic['border-width'];
+  delete t.semantic.motion.easing;
+  delete t.semantic.type.label.md;
+  t.semantic.spacing['inset-xl'] = { $value: '{core.spacing.7}' };
+  const errs = validate(S.tokens, t);
+  has(errs, /semantic\.state: missing required "scrim"/);
+  has(errs, /semantic\.radius: missing required "control"/);
+  has(errs, /semantic: missing required "border-width"/);
+  has(errs, /semantic\.motion: missing required "easing"/);
+  has(errs, /semantic\.type\.label: missing required "md"/);
+  assert.ok(!errs.some((e) => /inset-xl/.test(e)), 'brand extras are allowed');
+});
+
 await test('evidence schema accepts an empty collection', () => {
   assert.deepEqual(validate(S.evidence, { version: 1, collectedAt: '2026-11-24T00:00:00Z', sources: [], candidates: [] }), []);
 });

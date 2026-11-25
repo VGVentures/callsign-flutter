@@ -13,9 +13,11 @@ export function validate(schema, data) {
   const errors = [];
   const root = schema;
   const deref = (s) => {
+    // Keywords next to a $ref apply too (draft 2020-12), so siblings are merged over the target.
     while (s && s.$ref) {
       if (!s.$ref.startsWith('#/')) throw new Error('Only local $ref supported: ' + s.$ref);
-      s = s.$ref.slice(2).split('/').reduce((o, k) => o?.[k], root);
+      const { $ref, ...siblings } = s;
+      s = { ...$ref.slice(2).split('/').reduce((o, k) => o?.[k], root), ...siblings };
     }
     return s;
   };

@@ -1,0 +1,7 @@
+name: leaky_ui
+dependencies:
+  cupertino_ui: ^1.0.0
+dev_dependencies:
+  material_ui: ^1.0.0
+flutter:
+  uses-material-design: true
