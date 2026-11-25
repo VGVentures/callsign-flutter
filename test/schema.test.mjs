@@ -52,6 +52,12 @@ await test('checkTokens: unresolved refs and literals in theme.dark fail', () =>
   has(errs, /semantic\.type\.body\.md\.fontSize: reference .* does not resolve/);
 });
 
+await test('checkTokens: font weights must be Flutter weights (multiples of 100)', () => {
+  const t = structuredClone(tokens);
+  t.core.font.weight.bold.$value = 750;
+  has(checkTokens(t), /core\.font\.weight\.bold: 750 is not a multiple of 100/);
+});
+
 await test('checkTokens: semantic → semantic chains resolve, loops do not', () => {
   const t = structuredClone(tokens);
   t.semantic.color['primary-alias'] = { $value: '{semantic.color.primary}' };

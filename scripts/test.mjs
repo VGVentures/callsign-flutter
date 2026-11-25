@@ -6,6 +6,8 @@
 //       scaffolded repo passes `flutter analyze` and `flutter test` in the package and the Widgetbook app
 //   M3  ported collectors (web, assets, sample-image, merge-evidence) on the fernhill site and made-up packages;
 //       the component collector on test/challenge-site (the M3 gate). Both need Playwright + Chromium.
+//   M4  synthesis (findings, apply-findings, summarize, a11y variants); component specs (schema, checkComponents,
+//       fixture specs hold only token refs, summary, review data, apply-review); the two review pages in Playwright.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -27,6 +29,9 @@ step('no-material check', node, ['test/no-material.test.mjs']);
 step('token emitter', node, ['test/tokens.test.mjs']);
 step('collectors (web, assets, merge)', node, ['test/collect.test.mjs']);
 step('component collector (M3 gate)', node, ['test/components.test.mjs']);
+step('synthesize (M4 gate)', node, ['test/synthesize.test.mjs']);
+step('component specs (M4 gate)', node, ['test/component-specs.test.mjs']);
+step('review pages (findings, components)', node, ['test/review-pages.test.mjs']);
 const scaffolded = step('scaffold every fixture', node, ['test/scaffold.test.mjs']);
 
 // A Flutter workspace: one pub get and analyze at the root, then the tests of each member.

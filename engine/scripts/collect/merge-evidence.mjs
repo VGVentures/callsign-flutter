@@ -36,8 +36,12 @@ export async function mergeEvidence(root) {
     if (s?.id) sources.set(s.id, { id: s.id, type: s.type, brand: s.brand, ...(s.ref ? { ref: s.ref } : {}), ...(s.adapter ? { adapter: s.adapter } : {}), status: s.status ?? 'ok', ...(s.reason ? { reason: s.reason } : {}) });
     for (const c of part.candidates ?? []) {
       const value = norm(c.kind, c.value);
-      const key = `${c.kind}|${JSON.stringify(value)}|${c.brand ?? '*'}`;
-      const m = merged.get(key) ?? { kind: c.kind, value, brand: c.brand ?? '*', roles: new Set(), count: 0, noise: null, best: 0, sources: [], global: false };
+      // A component is keyed by its own id (<type>-<hash of its default look>, D20), not its whole value: crop paths
+      // name the source folder and would give the same variant a new id on every collection (P-21). The first
+      // source's value is kept; later sources add to the count and the source list.
+      const idValue = c.kind === 'component' && value?.id ? value.id : value;
+      const key = `${c.kind}|${JSON.stringify(idValue)}|${c.brand ?? '*'}`;
+      const m = merged.get(key) ?? { kind: c.kind, value, idValue, brand: c.brand ?? '*', roles: new Set(), count: 0, noise: null, best: 0, sources: [], global: false };
       m.count += c.count ?? 1;
       if (c.role) m.roles.add(c.role);
       if (c.noise) m.noise = c.noise;
@@ -79,7 +83,7 @@ export async function mergeEvidence(root) {
   const candidates = [...merged.values()]
     .sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : b.count - a.count))
     .map((m) => ({
-      id: evidenceId(m.kind, m.value, m.brand),
+      id: evidenceId(m.kind, m.idValue ?? m.value, m.brand),
       kind: m.kind, value: m.value, brand: m.brand,
       ...(m.roles.size ? { role: [...m.roles].slice(0, 6).join(', ') } : {}),
       count: m.count,

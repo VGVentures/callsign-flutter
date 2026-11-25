@@ -86,6 +86,7 @@
             "brand": { "type": "string", "description": "Brand id from brand.config.json." },
             "evidence": { "type": "object", "description": "token path -> [evidence candidate ids]" },
             "derived": { "type": "array", "items": { "type": "string" }, "description": "Token paths whose values were derived, not collected. Each is flagged Confirm? yes in the review." },
+            "reviewed": { "type": "array", "items": { "type": "string" }, "description": "Token paths the requester set in the findings review (written by apply-findings). A reviewed path is no longer treated as derived." },
             "darkModeSource": { "enum": ["none", "evidence", "derived"] }
           }
         },

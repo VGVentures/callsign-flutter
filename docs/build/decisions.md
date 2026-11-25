@@ -187,3 +187,68 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** the verifier found UA disabled colors and focus rings recorded as brand states, and pressed crops identical to hover. Synthesis would have turned Chrome's defaults into the brand's tokens.
 - **Cost to change:** low.
 - **Confirm?** no
+
+### D24 · The synthesis port reviews app tokens, and an edit never breaks "semantic holds references only"
+- **Phase:** M4
+- **Decision:** `scripts/synthesize/{summarize,findings,apply-findings}.mjs` keep brand-forge's data shape (sections, items, decisions, chat) with app-UI sections: Colors (each light role followed by its `theme.dark` override, and a `roles` preview), Contrast, Typography, State layers, Shape and elevation, Spacing, Motion, Logos, discovered groups, Other rules, "Seen in research". Failing required and advisory contrast pairs from `contrastReport` are read-only `check` items (D16: failing non-text contrast goes to this review). Paths under `$extensions.forge.derived` are marked derived with low confidence. A reviewer's edit of a role changes its core token in place when nothing else references it; otherwise apply-findings adds `core.color.reviewed.<role>` (or a `reviewed-<role>` sibling in other groups) and points the role at it, so roles that shared the value keep it. Numbers accept `px`/`ms`, easing takes four numbers; type roles, shadows, rules and checks go to rework. Brand-forge's per-brand roles, button preview and `assets/fonts` lookup are gone; fonts come from `brand.config.json`. `a11y-variant.mjs` and the OKLCH helpers are ported as-is; `check-chart.mjs` is not (no charts in v1).
+- **Alternatives:** write the edited hex into the semantic leaf (brand-forge's fallback; fails `checkTokens` here); always edit the shared core token (silently recolors other roles).
+- **Why:** tokens.json must stay valid after every review, and a reviewer changing the focus ring must not change info.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D25 · Component specs: `components/components.json`, token maps keyed by part and property
+- **Phase:** M4
+- **Decision:** `schema/component.schema.json`: `{ version, brand, components: { <id>: spec }, gaps: [{ type, why, evidence?, rejected? }] }`. A spec has `type`, `tier` (atom/molecule), `name` (class suffix), `status` (proposed → accepted/changes; rejected specs move to gaps), `description`, `evidence` (≥ 1 id), `anatomy` (parts, optional, slot), `states`, `foundation` (`stateLayer`: the color key the overlay takes or none; `focus`: ring/tokens/none; `disabled`: dim/tokens/none; `tapTarget`), shared `tokens`, `variants` (each with `tokens`, per-state overrides, `evidence`, `derived`), optional `sizes`, `defaults`, `semantics`, and prose `behavior`, `rules` (evidence-vs-spec differences) and `translations`. Token keys are `<part>.<property>` from a fixed property list that maps each property to one semantic group (`COMPONENT_PROPERTIES`). Builders merge base → default size → variant → state. `checkComponents` checks refs resolve, groups match, parts and states are declared, defaults exist, focus/disabled foundations have their states, and (as warnings) that citations resolve. Validated by `scripts/validate.mjs` (plugin fixtures and generated repos) and by the scaffold before its first write (`--components`).
+- **Alternatives:** CSS-like flat style objects per variant; one spec per variant; free-form prose specs for agents.
+- **Addendum (verifier round 1):** when several states are active their overrides apply in the order of `states` (a later state wins). `foundation.stateLayer` must name a color property. Applying a review only edits token rows that exist in the spec, and the result must validate before it is written.
+- **Why:** M5 builders need a spec they can implement without the evidence, and a reviewer needs to see and change each value. Keyed maps diff and edit cleanly, and the foundation field keeps state drawing in the template (D12) instead of repeating it per spec.
+- **Cost to change:** medium after M5 (builders and references read it).
+- **Confirm?** yes
+
+### D26 · Specs reference semantic tokens only
+- **Phase:** M4
+- **Decision:** every value in a spec's token maps is `{semantic.…}` or `none`. No literals and no `{core.…}` refs (schema pattern). A style the semantic layer lacks becomes a new semantic role in tokens.json (cited, logged) or a `rules` line; never a literal.
+- **Alternatives:** allow core refs (palette colors in widgets).
+- **Why:** widgets read `BrandTheme.of(context)`; a core ref would bypass the theme, so dark mode and the findings review could not reach it. It also keeps the "tokens only in widgets" rule checkable from the spec.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D27 · A component's evidence id comes from its own id, not its whole value
+- **Phase:** M4 (fix to M3, P-21)
+- **Decision:** merge-evidence keys `component` candidates on `value.id` (`<type>-<hash of the default look>`, D20), so `id = evidenceId('component', value.id, brand)`. Two sources with the same look merge (counts add; the first value and crops are kept).
+- **Alternatives:** strip crop paths before hashing.
+- **Why:** crop paths contain the source folder (host and port), so every collection gave every component a new id and broke spec citations.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D28 · Fernhill fixture specs describe the M1 reference; evidence differences are written as rules
+- **Phase:** M4
+- **Decision:** `fixtures/fernhill/components.json` specifies button (5 variants, 2 sizes), text field and card exactly as `fixtures/fernhill/expected` builds them, so M5's gate (rebuild M1 from specs, goldens match) is possible. It cites component evidence from `test/challenge-site`, committed as `fixtures/fernhill/evidence.json` (hosts renamed to `.example`, crops kept only for cited components). Where the site differs from the reference (pill buttons with a darker hover fill, a focus-ring colored field border with a glow, a card shadow that grows on hover), the spec's `rules` say so; the destructive button and filled card have no evidence and are `derived: true`. Other core types are gaps that cite their evidence. north-quay has no component evidence, so its spec file is all gaps.
+- **Alternatives:** specs that follow the evidence (the M5 gate could then never match the M1 goldens); regenerate the reference repo from the evidence.
+- **Why:** M1 is the known-good target; the fixture's job is to make M5 testable, and the recorded differences exercise the review.
+- **Cost to change:** low.
+- **Confirm?** yes
+
+### D29 · Review pages use their own neutral chrome
+- **Phase:** M4
+- **Decision:** `skills/flutter-synthesize/assets/findings.html` and `skills/flutter-components/assets/components-review.html` use a neutral system-font, gray-and-blue chrome defined in the page. Brand-forge's findings page embeds its maintainers' own web kit (colors, typeface, named rules); that is not copied. Only the reviewed brand's values (swatches, type samples, previews) are drawn in brand styles.
+- **Alternatives:** copy brand-forge's page verbatim, as PLAN.md's "copy nearly verbatim" bucket says.
+- **Why:** CLAUDE.md's brand-agnostic rule: a real brand's colors and fonts may not be added to this repo, and leak-check allows hex in review pages, so it would not have caught it (P-22).
+- **Cost to change:** low (CSS only).
+- **Confirm?** yes
+
+### D30 · Logos stay at the repo root in v1
+- **Phase:** M4
+- **Decision:** synthesis copies chosen logos to `assets/logos/` with `assets/manifest.min.json` (as brand-forge, one brand), for the findings review, DESIGN.md and the generated skill. They are not bundled into `packages/<pkg>` and no logo widget is generated; a brand with a logo gets a gap.
+- **Alternatives:** bundle logos as package assets with a `<Brand>Logo` widget.
+- **Why:** a logo widget is outside the v1 core set (D03), and bundling assets needs pubspec and template work that M5 would own.
+- **Cost to change:** low.
+- **Confirm?** yes
+
+### D31 · The component review preview is drawn from tokens in HTML; goldens come later
+- **Phase:** M4
+- **Decision:** the component review page draws an approximate preview of every variant × state from the resolved tokens (state-layer overlay, focus ring, disabled dimming as the foundation does), in light and dark, next to the evidence crops. Golden renders are not available until widgets exist (M5); the side-by-side of goldens and evidence is the M6 visual review.
+- **Alternatives:** wait for M5 goldens before any component review.
+- **Why:** the requester must settle specs before builders write widgets, and an approximate render is enough to catch a wrong color or radius.
+- **Cost to change:** low.
+- **Confirm?** no
