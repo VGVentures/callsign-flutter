@@ -4,6 +4,8 @@
 //   M1  no-Material check; the hand-built fernhill reference repo analyzes and tests clean (goldens included)
 //   M2  token emitter units; every fixture scaffolds (byte-identical to its reference repo when it has one), and each
 //       scaffolded repo passes `flutter analyze` and `flutter test` in the package and the Widgetbook app
+//   M3  ported collectors (web, assets, sample-image, merge-evidence) on the fernhill site and made-up packages;
+//       the component collector on test/challenge-site (the M3 gate). Both need Playwright + Chromium.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -23,6 +25,8 @@ step('schemas and validator', node, ['test/schema.test.mjs']);
 step('leak-check', node, ['test/leak-check.test.mjs']);
 step('no-material check', node, ['test/no-material.test.mjs']);
 step('token emitter', node, ['test/tokens.test.mjs']);
+step('collectors (web, assets, merge)', node, ['test/collect.test.mjs']);
+step('component collector (M3 gate)', node, ['test/components.test.mjs']);
 const scaffolded = step('scaffold every fixture', node, ['test/scaffold.test.mjs']);
 
 // A Flutter workspace: one pub get and analyze at the root, then the tests of each member.

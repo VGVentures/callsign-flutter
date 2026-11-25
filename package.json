@@ -13,5 +13,8 @@
     "scaffold": "node scripts/scaffold.mjs",
     "test": "node scripts/test.mjs",
     "verify": "npm run validate && npm run leak-check && npm test"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }

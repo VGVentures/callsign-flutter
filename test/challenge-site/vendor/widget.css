@@ -1,0 +1,3 @@
+/* A third-party reviews widget (fictional). Its button is a real button on the page, styled by someone else. */
+.rv-widget { margin-top: 24px; font-family: Arial, sans-serif; }
+.rv-widget button { background: #61CE70; color: #FFFFFF; border: none; padding: 6px 10px; border-radius: 3px; }

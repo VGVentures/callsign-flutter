@@ -1,0 +1,36 @@
+{
+  "$comment": "What scripts/collect/components.mjs must find on test/challenge-site (fictional Fernhill web app). Checked by test/components.test.mjs. variants: each must be found with exactly these states (no others) showing a change of the site's own, and how each was read (f = forced pseudo-class, o = observed on the page, a = attribute set and reverted). absent: things that look like components by name but are not. browserDefault: states that changed only through Chrome's built-in styles, which must not count as brand states.",
+  "variants": [
+    {"type": "button", "where": "button.btn.btn-primary", "hint": "primary", "minCount": 4, "states": {"hover": "f", "focus": "f", "pressed": "f", "disabled": "o"}, "changed": {"hover": ["backgroundColor"], "pressed": ["backgroundColor"], "focus": ["outlineColor", "outlineWidth", "outlineOffset"], "disabled": ["backgroundColor", "color"]}},
+    {"type": "button", "where": "a.btn.btn-secondary", "hint": "secondary", "states": {"hover": "f", "focus": "f", "pressed": "f", "disabled": "o"}},
+    {"type": "button", "where": "button.btn.btn-ghost", "hint": "ghost", "states": {"hover": "f", "focus": "f", "pressed": "f", "disabled": "a"}},
+    {"type": "button", "where": "div.action", "why": "role=button", "states": {"hover": "f", "focus": "f"}},
+    {"type": "button", "where": "a.order-link", "why": "link drawn as a button", "states": {"hover": "f"}, "browserDefault": ["focus"]},
+    {"type": "text-field", "where": "input#name.input", "states": {"hover": "f", "focus": "f", "error": "o", "disabled": "o"}, "changed": {"focus": ["borderColor", "boxShadow"], "error": ["borderColor"]}},
+    {"type": "search-field", "where": "input", "page": "/shop/", "states": {"focus": "f"}, "browserDefault": ["disabled"]},
+    {"type": "checkbox", "where": "input", "page": "/profile/", "states": {"hover": "f", "focus": "f", "selected": "o", "disabled": "o"}, "changed": {"selected": ["backgroundColor", "borderColor"]}},
+    {"type": "radio", "where": "input", "page": "/profile/", "states": {"selected": "o"}, "native": true, "browserDefault": ["focus", "disabled"]},
+    {"type": "switch", "where": "button.switch", "states": {"focus": "f", "selected": "o"}, "changed": {"selected": ["backgroundColor", "::after"]}, "browserDefault": ["disabled"]},
+    {"type": "chip", "where": "button.chip", "states": {"hover": "f", "selected": "o"}, "browserDefault": ["focus"]},
+    {"type": "card", "where": "div.card", "minCount": 4, "states": {"hover": "f"}, "changed": {"hover": ["boxShadow"]}, "anatomy": ["heading", "supporting-text", "action"]},
+    {"type": "card", "where": "article.product", "why": "article with its own"},
+    {"type": "list-tile", "where": "li.list-item", "minCount": 3, "states": {"hover": "f"}},
+    {"type": "tab", "where": "button", "page": "/shop/", "states": {"hover": "f", "selected": "o"}, "browserDefault": ["focus"]},
+    {"type": "app-bar", "where": "header.app-bar"},
+    {"type": "bottom-nav", "where": "nav.tab-bar", "viewports": [390]},
+    {"type": "nav-item", "where": "a", "viewports": [390], "states": {"selected": "o"}, "browserDefault": ["focus"]},
+    {"type": "dialog", "where": "dialog.dialog", "opened": true},
+    {"type": "toast", "where": "div.toast"},
+    {"type": "badge", "where": "span.badge"},
+    {"type": "avatar", "where": "span.avatar"},
+    {"type": "divider", "where": "hr", "page": "/profile/"}
+  ],
+  "absent": [
+    {"classes": "btn-group", "why": "a layout wrapper whose class contains btn"},
+    {"classes": "cards", "why": "a list of cards, not a card"},
+    {"classes": "card__title", "why": "a BEM element of a card"},
+    {"classes": "vintage", "why": "contains 'tag' only inside a word"},
+    {"classes": "hidden-btn", "why": "display: none"}
+  ],
+  "unfocusable": ["card", "list-tile", "badge", "avatar"]
+}

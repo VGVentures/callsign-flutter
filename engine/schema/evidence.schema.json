@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "callsign-brand-forge/evidence@1",
+  "$id": "callsign-flutter/evidence@1",
   "title": "Research evidence",
   "description": "Every candidate value found during collection, with where it came from. Synthesis must cite evidence ids for every token it writes.",
   "type": "object",
   "required": ["version", "collectedAt", "sources", "candidates"],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": 1 },
-    "collectedAt": { "type": "string" },
+    "version": {"const": 1},
+    "collectedAt": {"type": "string"},
     "sources": {
       "type": "array",
       "description": "One entry per source in the config, including sources that produced nothing (with a reason).",
@@ -17,13 +17,13 @@
         "required": ["id", "type", "brand", "status"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string" },
-          "type": { "$ref": "#/$defs/sourceType" },
-          "brand": { "type": "string", "description": "Brand id, or '*' for a source that covers the whole family." },
-          "ref": { "type": "string", "description": "URL or file path." },
-          "adapter": { "type": "string", "description": "CMS/framework adapter used for web sources." },
-          "status": { "enum": ["ok", "partial", "failed", "skipped"] },
-          "reason": { "type": "string" }
+          "id": {"type": "string"},
+          "type": {"$ref": "#/$defs/sourceType"},
+          "brand": {"type": "string", "description": "Brand id, or '*' for a source that covers the whole family."},
+          "ref": {"type": "string", "description": "URL or file path."},
+          "adapter": {"type": "string", "description": "CMS/framework adapter used for web sources."},
+          "status": {"enum": ["ok", "partial", "failed", "skipped"]},
+          "reason": {"type": "string"}
         }
       }
     },
@@ -34,14 +34,23 @@
         "required": ["id", "kind", "value", "sources"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string" },
-          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Open vocabulary: name whatever was found, in kebab-case. Common kinds: color, gradient, font-family, font-size, font-weight, line-height, letter-spacing, radius, border-width, shadow, opacity, spacing, container, breakpoint, grid, motion-duration, motion-easing, transition, animation, keyframes, z-index, logo, icon, image, illustration, photography, motif, pattern, texture, sound, voice, rule. Reuse an existing kind when one fits." },
-          "value": {},
-          "brand": { "type": "string", "description": "Brand id, or '*' when shared by every brand." },
-          "role": { "type": "string", "description": "Where it was seen: button-bg, heading, body, link, border, surface, ..." },
-          "count": { "type": "integer", "minimum": 0 },
-          "noise": { "type": "string", "description": "Set when an adapter or heuristic thinks this is framework/plugin default or third-party, with the reason." },
-          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "id": {"type": "string"},
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Open vocabulary: name whatever was found, in kebab-case. Common kinds: component (an observed UI component variant with its states; value shape in $defs.component, checked by checkEvidence), color, gradient, font-family, font-size, font-weight, line-height, letter-spacing, radius, border-width, shadow, opacity, spacing, size, container, breakpoint, grid, motion-duration, motion-easing, transition, animation, keyframes, z-index, logo, icon, image, illustration, photography, motif, pattern, texture, sound, voice, rule. Reuse an existing kind when one fits."
+          },
+          "value": {
+            "description": "Any JSON value. For kind \"component\" it must match $defs.component (enforced by checkEvidence in scripts/lib/schema.mjs, since the validator has no if/then)."
+          },
+          "brand": {"type": "string", "description": "Brand id, or '*' when shared by every brand."},
+          "role": {"type": "string", "description": "Where it was seen: button-bg, heading, body, link, border, surface, ..."},
+          "count": {"type": "integer", "minimum": 0},
+          "noise": {
+            "type": "string",
+            "description": "Set when an adapter or heuristic thinks this is framework/plugin default or third-party, with the reason."
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
           "sources": {
             "type": "array",
             "minItems": 1,
@@ -50,9 +59,9 @@
               "required": ["source"],
               "additionalProperties": false,
               "properties": {
-                "source": { "type": "string", "description": "sources[].id" },
-                "where": { "type": "string", "description": "Selector, stylesheet, page, Figma node, PDF page, or image bbox." },
-                "screenshot": { "type": "string" }
+                "source": {"type": "string", "description": "sources[].id"},
+                "where": {"type": "string", "description": "Selector, stylesheet, page, Figma node, PDF page, or image bbox."},
+                "screenshot": {"type": "string"}
               }
             }
           }
@@ -61,6 +70,104 @@
     }
   },
   "$defs": {
-    "sourceType": { "enum": ["brand-doc", "asset-package", "figma", "computed-style", "authored-css", "vision", "web-search", "user"] }
+    "sourceType": {"enum": ["brand-doc", "asset-package", "figma", "computed-style", "authored-css", "vision", "web-search", "user"]},
+    "componentState": {
+      "type": "object",
+      "required": ["how", "changed"],
+      "additionalProperties": false,
+      "properties": {
+        "how": {
+          "enum": ["forced-pseudo", "attribute", "observed"],
+          "description": "forced-pseudo: CSS.forcePseudoState (hover, focus, pressed). attribute: the collector set disabled/checked/aria-* on the element and reverted it. observed: an instance on the page was in this state."
+        },
+        "changed": {
+          "type": "object",
+          "description": "Style properties that differ from the default (camelCase CSS names; ::before/::after as nested objects). A property that went away is \"none\"."
+        },
+        "native": {
+          "const": true,
+          "description": "A native checkbox or radio whose checked mark is drawn by the browser: no style change, see the crop."
+        },
+        "crop": {"type": "string", "description": "Repo-relative PNG of this state."},
+        "where": {"type": "string", "description": "Page and element of the observed instance."}
+      }
+    },
+    "component": {
+      "type": "object",
+      "description": "One visual variant of one component type, as seen on a source: default-state styles plus every state that looked different. Written by scripts/collect/components.mjs (web) or by the orchestrator from Figma component sets (references/figma-components.md).",
+      "required": ["id", "type", "default", "states"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "<type>-<hash>: stable for one type and default look."
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Open vocabulary. The collector uses: button, text-field, search-field, checkbox, radio, switch, chip, badge, avatar, divider, card, list-tile, app-bar, bottom-nav, nav-item, tabs, tab, dialog, sheet, toast."
+        },
+        "hint": {
+          "type": "string",
+          "description": "Variant words from class names or Figma variant props (primary, secondary, ghost, outline, sm...)."
+        },
+        "why": {"type": "string", "description": "What made the collector call it this type."},
+        "tag": {"type": "string"},
+        "role": {"type": "string"},
+        "classes": {"type": "array", "items": {"type": "string"}},
+        "text": {"type": "string"},
+        "label": {"type": "string"},
+        "viewports": {"type": "array", "items": {"type": "integer"}},
+        "box": {
+          "type": "object",
+          "properties": {"width": {"type": "number"}, "height": {"type": "number"}}
+        },
+        "anatomy": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Rough parts: leading-icon, trailing-icon, label, media, heading, supporting-text, action, control, field-label, placeholder, helper-text."
+        },
+        "default": {
+          "type": "object",
+          "required": ["styles"],
+          "additionalProperties": false,
+          "properties": {
+            "styles": {"type": "object"},
+            "pseudo": {"type": "object"},
+            "transition": {
+              "type": "object",
+              "properties": {"duration": {"type": "string"}, "easing": {"type": "string"}, "property": {"type": "string"}}
+            },
+            "crop": {"type": "string"}
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hover": {"$ref": "#/$defs/componentState"},
+            "focus": {"$ref": "#/$defs/componentState"},
+            "pressed": {"$ref": "#/$defs/componentState"},
+            "disabled": {"$ref": "#/$defs/componentState"},
+            "selected": {"$ref": "#/$defs/componentState"},
+            "error": {"$ref": "#/$defs/componentState"}
+          }
+        },
+        "unchanged": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "States tried that showed no style change (evidence that the site has no such state style)."
+        },
+        "browserDefault": {"type": "array", "items": {"type": "string"}, "description": "States that changed only through the browser's own styles (no author CSS rule): listed in unchanged too."},
+      "native": {"const": true},
+        "onlyIn": {"type": "string", "description": "Seen only in this state (no default-state twin on the source)."},
+        "opened": {"const": true, "description": "A closed <dialog> the collector opened with show() to read it."},
+        "figma": {
+          "type": "object",
+          "description": "Figma source details: file key, node id, variant properties, bound variable names."
+        }
+      }
+    }
   }
 }

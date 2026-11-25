@@ -14,8 +14,10 @@ npm run verify          # validate fixtures, leak-check, tests (scaffolds every 
 npm test -- --fast      # skip the Flutter steps
 npm run scaffold -- --config <brand.config.json> --tokens <tokens.json> --out <dir>   # generate a repo
 ```
-Requires Node 20+ and Flutter 3.47+ (`dart` on the PATH). Later milestones also need Playwright.
+Requires Node 20+ and Flutter 3.47+ (`dart` on the PATH), plus Playwright for the collector tests: `npm install && npx playwright install chromium`. `node engine/scripts/preflight.mjs` checks all of it.
 
 - `engine/flutter/template/` holds the template-owned files of a generated repo (theme, foundation, their tests, the Widgetbook shell), with `{{package}}`, `{{brand}}`, `{{Brand}}`, `{{brandName}}` and `{{workspace}}` placeholders. `engine/flutter/seed/` holds files written once and then authored (widget barrel, Widgetbook component lists, package README).
 - `engine/scripts/tokens/build.mjs` (`npm run tokens` in a generated repo) writes `lib/src/tokens/*.g.dart`, pubspec font and icon entries, and `tokens/contrast.json`.
 - Each fixture is `fixtures/<brand>/{brand.config.json,tokens.json}`. `fixtures/fernhill/expected/` is the hand-built reference output for the fictional Fernhill brand: scaffold output plus authored widgets, tests and use-cases. The scaffold test checks every template and generated file in it byte for byte. `fixtures/north-quay/` is a second fictional brand, shaped differently, with no reference repo.
+- `engine/scripts/collect/` holds the collectors a generated repo runs in research (Phase 1): `web.mjs` (token evidence from a website), `components.mjs` (component variants with forced states and crops), `assets.mjs` (folders or zips of official files), `sample-image.mjs` (colors from images) and `merge-evidence.mjs` (all partials into `research/evidence.json`). `skills/flutter-research/` tells the agents how to run and check them, and `agents/source-researcher.md` runs one source.
+- `test/challenge-site/` is a fictional web app built to trip the component collector; `test/challenge-site.expected.json` says what it must find. `fixtures/fernhill/site/` is the site the token collector is tested on, and `test/bot-wall-site/` a bot-challenge page the collectors must refuse.

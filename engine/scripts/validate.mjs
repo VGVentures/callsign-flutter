@@ -4,7 +4,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, checkConfig, checkTokens } from './lib/schema.mjs';
+import { validate, checkConfig, checkTokens, checkEvidence } from './lib/schema.mjs';
 import { loadRedirects, resolveId } from './lib/evidence.mjs';
 
 const a = process.argv.slice(2);
@@ -14,15 +14,16 @@ const json = async (p) => JSON.parse(await readFile(p, 'utf8'));
 const targets = [
   ['brand.config.json', 'brand.config.schema.json', true, checkConfig],
   ['tokens/tokens.json', 'tokens.schema.json', true, checkTokens],
-  ['research/evidence.json', 'evidence.schema.json', false, null],
+  ['research/evidence.json', 'evidence.schema.json', false, checkEvidence],
 ];
 let bad = 0;
 for (const [file, schemaFile, required, extra] of targets) {
   const p = join(ROOT, file);
   if (!(await exists(p))) { if (required) { console.log(`FAIL ${file}: missing`); bad++; } continue; }
   const data = await json(p);
-  const errs = validate(await json(join(ROOT, 'schema', schemaFile)), data);
-  if (!errs.length && extra) errs.push(...extra(data));
+  const schema = await json(join(ROOT, 'schema', schemaFile));
+  const errs = validate(schema, data);
+  if (!errs.length && extra) errs.push(...extra(data, schema));
   if (file === 'tokens/tokens.json' && !errs.length && (await exists(join(ROOT, 'brand.config.json')))) {
     const id = (await json(join(ROOT, 'brand.config.json'))).brands[0].id;
     if (data.$extensions.forge.brand !== id) errs.push(`$extensions.forge.brand: "${data.$extensions.forge.brand}" is not the brand in brand.config.json ("${id}")`);
