@@ -6,8 +6,8 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 | Cap | Limit | Used |
 |---|---|---|
 | Builder subagents running at once | 2 | 1 (M4) |
-| Builder spawns, whole build | 10 | 1 (M4: the two review pages) |
-| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round; M4: 1, 1 fix round |
+| Builder spawns, whole build | 10 | 3 (M4: the two review pages; M5: two component builders, one fix round on one of them) |
+| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round; M4: 1, 1 fix round; M5: 1, 1 fix round |
 | Eval runs | 12 (+6 retry) | 0 |
 
 ## M0 · Bootstrap — done
@@ -105,15 +105,24 @@ Carry into M5+:
 - The component review preview is an approximation; golden renders next to evidence crops are M6's visual review (D31).
 - No `commands/callsign-flutter.md` orchestrator yet: Phases 2 and 3 are runnable through the skills and scripts. The orchestrator is now an M5 task (owner, 2026-11-25), written after the component-builder agent exists.
 
-## M5 · Authoring — todo
+## M5 · Authoring — done
 | Task | Status |
 |---|---|
-| `flutter-author` skill: one reference per core component | todo |
-| `component-builder` agent | todo |
-| DESIGN.md generation, gaps backlog, generated Claude skill | todo |
-| `commands/callsign-flutter.md` orchestrator: phases 0–6, gates, caps, `.forge/state.json`, `--config/--yes/--resume` | todo |
+| `flutter-author` skill: one reference per core component | done (SKILL.md, conventions, testing, widgetbook, 19 component references, design-md, gaps, generated-skill) |
+| `component-builder` agent | done (`agents/component-builder.md`, D36) |
+| DESIGN.md generation, gaps backlog, generated Claude skill | done (`engine/scripts/docs/build.mjs`, `schema/gaps.schema.json`, `npm run docs` / `docs:check`, D34) |
+| `commands/callsign-flutter.md` orchestrator: phases 0–6, gates, caps, `.forge/state.json`, `--config/--yes/--resume` | done (plus `scaffold.mjs --engine-only` for Phase 0, D35) |
+| Gate harness `scripts/rebuild-gate.mjs` + self-test | done (D33) |
 
 **Gate:** agents rebuild M1's components from specs and the goldens match.
+
+**Gate result: PASS** (2026-11-25). Two opus component builders (button; text-field + card) built from `components/components.json` alone in `out/m5-gate/fernhill_design_system`. `node scripts/rebuild-gate.mjs check` (M1's own golden and behavior tests against the rebuilt widgets, committed PNGs, no regeneration): round 1, 6/10 goldens (P-31); fix round 1 (icon-size spec line clarified, same builder), 7/10; the 3 text-field misses were M1's own padding shift (P-32), fixed in the reference with the owner's approval (D38); final: **10/10 goldens, 25/25 reference behavior tests**. The built repo on its own: analyze clean, 134 package + 3 Widgetbook tests, no Material, no literals in widgets. `npm run verify` green (validate, leak-check, every suite including generated docs and the rebuild-gate harness, then pub get / analyze / test of the reference repo and both scaffolds). Verifier (fresh context): FAIL on the first pass on records only (P-34), with five functional findings; fix round 1 fixed records and findings, each with a test.
+
+Carry into M6+:
+- Owner settled 2026-11-25 (took every recommendation): fix M1's text field (D38); keep the prose `API:` line for M5, structured `api` field in M6 (D32); DESIGN.md sections and gap priorities as proposed (D34); template bugs from the builders go first in M6; commit after the gate.
+- `docs:check` is not in the generated repo's `npm run verify` (a fresh scaffold has no prose); the orchestrator's Phase 4 gate runs it. M6's verifier should run it too.
+- `--check` enforces DESIGN.md heading numbers, not titles; skills cite build-record ids (D…, P…) a plugin user doesn't have (verifier, low).
+- Budget left: 7 builder spawns.
 
 ## M6 · Verification — todo
 | Task | Status |
@@ -123,6 +132,10 @@ Carry into M5+:
 | Visual review Artifact | todo |
 | CI workflow (very_good_workflows) | todo |
 | Trigger/output evals (`claude plugin eval`) | todo |
+| Template fix first: `BrandInteractive` stays focusable after an enabled → disabled rebuild (P-33), with a regression test; update the reference repo to match | todo |
+| Structured `api` field in `component.schema.json`, checked by `checkComponents` and the verifier (D32) | todo |
+| Template barrel imports inside `lib/` (P-33); a golden strategy for `EditableText` text color (alchemist draws it black) | todo |
+| Visual review: fernhill's dark elevated card is surface on surface with an invisible shadow (fixture token question, P-33) | todo |
 
 **Gate:** whole-build verifier PASS.
 

@@ -212,8 +212,10 @@ class _FernhillTextFieldState extends State<FernhillTextField>
     final borderWidth = focused || error
         ? theme.borderWidths.focusRing
         : theme.borderWidths.control;
-    // Keep the text still when the border thickens.
-    final inset = theme.borderWidths.focusRing - borderWidth;
+    // A border takes no layout space: it paints over the box's edge. Inset
+    // the content by the thickest border (focus ring) at every state, so the
+    // box keeps its size and the text never moves when the border thickens.
+    final inset = theme.borderWidths.focusRing;
     final textStyle = type.bodyMd.copyWith(color: dim(c.onSurface));
     final message = widget.errorText ?? widget.helperText;
 

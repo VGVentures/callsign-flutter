@@ -14,7 +14,14 @@
 //   6. generated token Dart, pubspec font entries and tokens/contrast.json (npm run tokens), then `dart format`.
 //   7. `flutter pub get` at the workspace root (skip with --no-pub-get).
 // No `very_good create`: the template already holds every file it would make that the repo keeps (D14).
-// --update refuses a directory without packages/<pkg>; a fresh scaffold refuses a non-empty directory.
+// --update refuses a directory without packages/<pkg>; a fresh scaffold refuses a non-empty directory unless it is a
+// bootstrap (below).
+//
+//   node scripts/scaffold.mjs --config <brand.config.json> --out <dir> --engine-only
+// Phase 0 bootstrap, before any tokens exist: writes only the engine (scripts/, schema/), package.json,
+// brand.config.json, .forge/state.json and docs/build/{decisions,process-log}.md, so collectors and synthesis run inside
+// <out>. A later full scaffold into that directory (it has .forge/state.json and no packages/) keeps research/, tokens/,
+// components/, .forge/ and docs/build/ and adds the Flutter repo.
 import { readFile, writeFile, mkdir, cp, access, readdir, copyFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, resolve, relative, basename } from 'node:path';
@@ -153,11 +160,54 @@ const GENERATED_PACKAGE_JSON = (vars) => ({
     'synthesize:findings': 'node scripts/synthesize/findings.mjs',
     'components:summary': 'node scripts/components/summarize.mjs',
     'components:review': 'node scripts/components/review.mjs',
+    docs: 'node scripts/docs/build.mjs',
+    'docs:check': 'node scripts/docs/build.mjs --check',
   },
   // The collectors' only dependency (CLAUDE.md: zero runtime dependencies except Playwright). Optional: without it,
   // web sources fail with an install hint and every other step still runs.
   devDependencies: { playwright: '^1.65.1' },
 });
+
+const STATE = { version: 1, phases: {} };
+const DECISIONS = (name) => `# Decisions\n\nEvery judgment call in this ${name} run: Decision, Alternatives, Why, Cost to change, Confirm? (yes when the requester has not confirmed it).\n`;
+const PROCESS_LOG = '# Process log\n\nProblems in the run itself (failed sources, retries, agent spawns per phase), then the retro.\n\n| ID | Phase | Finding | Fix / follow-up |\n|---|---|---|---|\n';
+
+async function writeEngine(out, vars) {
+  await cp(join(ENGINE, 'scripts'), join(out, 'scripts'), { recursive: true });
+  await cp(join(ENGINE, 'schema'), join(out, 'schema'), { recursive: true });
+  await writeFile(join(out, 'package.json'), JSON.stringify(GENERATED_PACKAGE_JSON(vars), null, 2) + '\n');
+}
+
+// Run records, written once: the orchestrator owns them afterwards.
+async function writeRecords(out, vars) {
+  const once = async (rel, text) => {
+    if (await exists(join(out, rel))) return;
+    await mkdir(dirname(join(out, rel)), { recursive: true });
+    await writeFile(join(out, rel), text);
+  };
+  await once('.forge/state.json', JSON.stringify(STATE, null, 2) + '\n');
+  await once('docs/build/decisions.md', DECISIONS(vars.brandName));
+  await once('docs/build/process-log.md', PROCESS_LOG);
+}
+
+const isBootstrap = async (out, vars) => (await exists(join(out, '.forge/state.json'))) && !(await exists(join(out, 'packages', vars.package)));
+
+/** Phase 0: the engine and the config only, so research and synthesis can run inside <out> before tokens exist. */
+export async function bootstrap({ config: configPath, out, log = console.log }) {
+  out = resolve(out);
+  const config = await json(resolve(configPath));
+  const errs = [...validate(await json(join(ENGINE, 'schema/brand.config.schema.json')), config).map((e) => `brand.config.json: ${e}`)];
+  if (!errs.length) errs.push(...checkConfig(config).map((e) => `brand.config.json: ${e}`));
+  if (errs.length) throw new Error('invalid inputs:\n  ' + errs.join('\n  '));
+  const vars = templateVars(config);
+  if ((await exists(out)) && (await readdir(out)).length && !(await isBootstrap(out, vars))) throw new Error(`${out} is not empty and not a bootstrapped repo (no .forge/state.json, or packages/${vars.package} exists).`);
+  await mkdir(out, { recursive: true });
+  await writeEngine(out, vars);
+  await writeFile(join(out, 'brand.config.json'), JSON.stringify({ ...config, $schema: 'schema/brand.config.schema.json' }, null, 2) + '\n');
+  await writeRecords(out, vars);
+  log(`ok   bootstrap: ${relative(process.cwd(), out) || '.'} (engine, config, .forge/state.json, docs/build)`);
+  return { out, vars };
+}
 
 export async function scaffold({ config: configPath, tokens: tokensPath, components: componentsPath, out, update = false, pubGet = true, log = console.log }) {
   out = resolve(out);
@@ -189,7 +239,7 @@ export async function scaffold({ config: configPath, tokens: tokensPath, compone
 
   if (update) {
     if (!(await exists(join(out, 'packages', vars.package)))) throw new Error(`--update: ${out} has no packages/${vars.package}; scaffold it first`);
-  } else if ((await exists(out)) && (await readdir(out)).length) {
+  } else if ((await exists(out)) && (await readdir(out)).length && !(await isBootstrap(out, vars))) {
     throw new Error(`${out} is not empty. Use --update to refresh template and generated files in an existing repo.`);
   }
 
@@ -208,10 +258,9 @@ export async function scaffold({ config: configPath, tokens: tokensPath, compone
     seeded.push(dest);
   }
 
-  // 3. engine
-  await cp(join(ENGINE, 'scripts'), join(out, 'scripts'), { recursive: true });
-  await cp(join(ENGINE, 'schema'), join(out, 'schema'), { recursive: true });
-  await writeFile(join(out, 'package.json'), JSON.stringify(GENERATED_PACKAGE_JSON(vars), null, 2) + '\n');
+  // 3. engine and run records
+  await writeEngine(out, vars);
+  await writeRecords(out, vars);
 
   // 4. inputs, with $schema pointing at the repo's own schema copy
   if (!update || configPath) await writeFile(join(out, 'brand.config.json'), JSON.stringify({ ...config, $schema: 'schema/brand.config.schema.json' }, null, 2) + '\n');
@@ -243,12 +292,14 @@ export async function scaffold({ config: configPath, tokens: tokensPath, compone
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2);
   const val = (f) => (a.includes(f) ? a[a.indexOf(f) + 1] : undefined);
-  if (!val('--out') || (!a.includes('--update') && (!val('--config') || !val('--tokens')))) {
-    console.error('Usage: node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> [--components <components.json>] --out <dir> [--update] [--no-pub-get]');
+  const engineOnly = a.includes('--engine-only');
+  if (!val('--out') || (engineOnly ? !val('--config') : !a.includes('--update') && (!val('--config') || !val('--tokens')))) {
+    console.error('Usage: node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> [--components <components.json>] --out <dir> [--update] [--no-pub-get]\n       node scripts/scaffold.mjs --config <brand.config.json> --out <dir> --engine-only');
     process.exit(2);
   }
   try {
-    await scaffold({ config: val('--config'), tokens: val('--tokens'), components: val('--components'), out: val('--out'), update: a.includes('--update'), pubGet: !a.includes('--no-pub-get') });
+    if (engineOnly) await bootstrap({ config: val('--config'), out: val('--out') });
+    else await scaffold({ config: val('--config'), tokens: val('--tokens'), components: val('--components'), out: val('--out'), update: a.includes('--update'), pubGet: !a.includes('--no-pub-get') });
   } catch (e) {
     console.error(`FAIL scaffold: ${e.message}`);
     process.exit(1);

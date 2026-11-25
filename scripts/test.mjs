@@ -8,6 +8,8 @@
 //       the component collector on test/challenge-site (the M3 gate). Both need Playwright + Chromium.
 //   M4  synthesis (findings, apply-findings, summarize, a11y variants); component specs (schema, checkComponents,
 //       fixture specs hold only token refs, summary, review data, apply-review); the two review pages in Playwright.
+//   M5  generated docs (gaps backlog, DESIGN.md regions and prose check, generated skill); the rebuild-gate harness
+//       (scripts/rebuild-gate.mjs): the reference widgets pass the reference goldens, a one-token change fails them.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -32,6 +34,7 @@ step('component collector (M3 gate)', node, ['test/components.test.mjs']);
 step('synthesize (M4 gate)', node, ['test/synthesize.test.mjs']);
 step('component specs (M4 gate)', node, ['test/component-specs.test.mjs']);
 step('review pages (findings, components)', node, ['test/review-pages.test.mjs']);
+step('generated docs (M5)', node, ['test/docs.test.mjs']);
 const scaffolded = step('scaffold every fixture', node, ['test/scaffold.test.mjs']);
 
 // A Flutter workspace: one pub get and analyze at the root, then the tests of each member.
@@ -42,6 +45,7 @@ const flutterRepo = (label, dir, pkg) => {
   step(`${label}: test widgetbook`, 'flutter', ['test'], { cwd: join(dir, 'apps/widgetbook') });
 };
 if (!FAST) {
+  step('rebuild-gate harness (M5)', node, ['test/rebuild-gate.test.mjs']);
   flutterRepo('reference fernhill', join(ROOT, 'fixtures/fernhill/expected'), 'fernhill_ui');
   if (scaffolded) {
     for (const f of await fixtures()) {
