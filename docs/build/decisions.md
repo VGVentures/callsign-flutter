@@ -66,7 +66,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** keep groups free and let the template fall back to defaults (silent literals); generate the foundation per brand.
 - **Why:** focus rings, overlays, selection and the app shell need these values, and the foundation is template code that cannot know brand-specific keys. Synthesis (M4) must fill them from evidence or derive and flag them.
 - **Cost to change:** medium (schema, emitter, synthesis roles).
-- **Confirm?** yes (adds required keys to D07's schema)
+- **Confirm?** no (owner confirmed 2026-11-25)
 
 ### D09 · Generated token classes and naming
 - **Phase:** M1
@@ -74,7 +74,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** static constants only (no theming or lerp); brand-prefixed theme classes; `ThemeExtension`s (Material).
 - **Why:** `BrandThemeData` can lerp and animate, widgets read everything through `BrandTheme.of(context)`, and doc comments carry each token's path for traceability.
 - **Cost to change:** high after M2's emitter.
-- **Confirm?** yes (component naming)
+- **Confirm?** no (owner confirmed 2026-11-25)
 
 ### D10 · The reference repo is a pub workspace
 - **Phase:** M1
