@@ -1,27 +1,45 @@
-// callsign-flutter's own test suite. Each milestone appends its steps; M2 adds scaffold + flutter analyze/test per fixture.
-// Usage: npm test [-- --fast]  (--fast skips the Flutter steps: pub get, analyze and test of the reference repo)
+// callsign-flutter's own test suite. Each milestone appends its steps.
+// Usage: npm test [-- --fast]  (--fast skips the Flutter steps: pub get, analyze and test of every repo)
+//   M0  schemas and validator, leak-check
+//   M1  no-Material check; the hand-built fernhill reference repo analyzes and tests clean (goldens included)
+//   M2  token emitter units; every fixture scaffolds (byte-identical to its reference repo when it has one), and each
+//       scaffolded repo passes `flutter analyze` and `flutter test` in the package and the Widgetbook app
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixtures } from '../test/lib/fixtures.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const FAST = process.argv.includes('--fast');
 const results = [];
 const step = (name, cmd, args, opts = {}) => {
   const t = Date.now();
-  try { execFileSync(cmd, args, { cwd: ROOT, stdio: 'pipe', ...opts }); results.push([name, 'ok', Date.now() - t]); }
-  catch (e) { results.push([name, 'FAIL', Date.now() - t]); process.stdout.write(String(e.stdout ?? '') + String(e.stderr ?? '')); }
+  try { execFileSync(cmd, args, { cwd: ROOT, stdio: 'pipe', ...opts }); results.push([name, 'ok', Date.now() - t]); return true; }
+  catch (e) { results.push([name, 'FAIL', Date.now() - t]); process.stdout.write(String(e.stdout ?? '') + String(e.stderr ?? '')); return false; }
 };
 const node = process.execPath;
 step('schemas and validator', node, ['test/schema.test.mjs']);
 step('leak-check', node, ['test/leak-check.test.mjs']);
 step('no-material check', node, ['test/no-material.test.mjs']);
-// M1: the hand-built fernhill reference repo must analyze and test clean (goldens included).
-if (!process.argv.includes('--fast')) {
-  const ref = join(ROOT, 'fixtures/fernhill/expected');
-  step('reference: pub get', 'flutter', ['pub', 'get'], { cwd: ref });
-  step('reference: analyze', 'flutter', ['analyze'], { cwd: ref });
-  step('reference: test fernhill_ui', 'flutter', ['test'], { cwd: join(ref, 'packages/fernhill_ui') });
-  step('reference: test widgetbook', 'flutter', ['test'], { cwd: join(ref, 'apps/widgetbook') });
+step('token emitter', node, ['test/tokens.test.mjs']);
+const scaffolded = step('scaffold every fixture', node, ['test/scaffold.test.mjs']);
+
+// A Flutter workspace: one pub get and analyze at the root, then the tests of each member.
+const flutterRepo = (label, dir, pkg) => {
+  if (!step(`${label}: pub get`, 'flutter', ['pub', 'get'], { cwd: dir })) return;
+  step(`${label}: analyze`, 'flutter', ['analyze'], { cwd: dir });
+  step(`${label}: test ${pkg}`, 'flutter', ['test'], { cwd: join(dir, 'packages', pkg) });
+  step(`${label}: test widgetbook`, 'flutter', ['test'], { cwd: join(dir, 'apps/widgetbook') });
+};
+if (!FAST) {
+  flutterRepo('reference fernhill', join(ROOT, 'fixtures/fernhill/expected'), 'fernhill_ui');
+  if (scaffolded) {
+    for (const f of await fixtures()) {
+      const pkg = JSON.parse(readFileSync(f.config, 'utf8')).packageName;
+      flutterRepo(`scaffold ${f.name}`, f.out, pkg);
+    }
+  }
 }
-console.log('\n' + results.map(([n, s, ms]) => `${s === 'ok' ? 'ok  ' : 'FAIL'} ${n.padEnd(30)} ${(ms / 1000).toFixed(1)}s`).join('\n'));
+console.log('\n' + results.map(([n, s, ms]) => `${s === 'ok' ? 'ok  ' : 'FAIL'} ${n.padEnd(38)} ${(ms / 1000).toFixed(1)}s`).join('\n'));
 process.exit(results.some((r) => r[1] !== 'ok') ? 1 : 0);

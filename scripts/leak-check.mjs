@@ -46,7 +46,8 @@ for (const rel of files) {
       for (const m of line.matchAll(hexRe)) if (!okHex.has(m[0].toLowerCase())) findings.push(`${at}  hex literal ${m[0]}`);
       for (const m of line.matchAll(dartColorRe)) if (!okHex.has(m[0].toLowerCase())) findings.push(`${at}  Dart color literal ${m[0]}`);
     }
-    if (!allowed(rel, cfg.fontAllowedIn)) for (const m of line.matchAll(fontRe)) findings.push(`${at}  font name "${m[0]}"`);
+    // A name right after a dot is a member (BorderRadius.circular), not a font family.
+    if (!allowed(rel, cfg.fontAllowedIn)) for (const m of line.matchAll(fontRe)) if (line[m.index - 1] !== '.') findings.push(`${at}  font name "${m[0]}"`);
   });
 }
 

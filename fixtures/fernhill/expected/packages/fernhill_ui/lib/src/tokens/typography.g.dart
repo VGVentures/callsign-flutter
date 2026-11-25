@@ -255,6 +255,23 @@ final class BrandTypography {
   /// `semantic.type.label.sm`
   final TextStyle labelSm;
 
+  /// Every type role by its token name (`body.md`), in token order.
+  Map<String, TextStyle> get roles => {
+    'display.lg': displayLg,
+    'display.md': displayMd,
+    'headline.lg': headlineLg,
+    'headline.md': headlineMd,
+    'title.lg': titleLg,
+    'title.md': titleMd,
+    'title.sm': titleSm,
+    'body.lg': bodyLg,
+    'body.md': bodyMd,
+    'body.sm': bodySm,
+    'label.lg': labelLg,
+    'label.md': labelMd,
+    'label.sm': labelSm,
+  };
+
   /// Linearly interpolates between two BrandTypography values.
   BrandTypography lerp(BrandTypography other, double t) {
     return BrandTypography(

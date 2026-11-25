@@ -10,6 +10,7 @@
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "leak-check": "node scripts/leak-check.mjs",
+    "scaffold": "node scripts/scaffold.mjs",
     "test": "node scripts/test.mjs",
     "verify": "npm run validate && npm run leak-check && npm test"
   }

@@ -3,18 +3,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Whether the brand's tokens give dark mode its own colors (`theme.dark`).
+/// Without it, dark is the light set with a dark brightness.
+final hasDarkColors = BrandThemeData.light.colors != BrandThemeData.dark.colors;
+
 void main() {
   group('BrandThemeData', () {
     const light = BrandThemeData.light;
     const dark = BrandThemeData.dark;
 
-    test('light and dark differ only where the tokens override', () {
+    test('light and dark carry their brightness', () {
       expect(light.brightness, Brightness.light);
       expect(dark.brightness, Brightness.dark);
-      expect(light.colors, isNot(dark.colors));
-      expect(light.colors.focusRing, dark.colors.focusRing);
-      expect(light.spacing, dark.spacing);
-      expect(light.typography, dark.typography);
     });
 
     test('lerp returns the ends at 0 and 1', () {
@@ -23,16 +23,24 @@ void main() {
       expect(BrandThemeData.lerp(light, light, 0.5), same(light));
     });
 
-    test('lerp blends colors at 0.5', () {
+    test('lerp blends every group at 0.5', () {
       final mid = BrandThemeData.lerp(light, dark, 0.5);
-      expect(
-        mid.colors.surface,
-        Color.lerp(light.colors.surface, dark.colors.surface, 0.5),
-      );
+      expect(mid.colors, light.colors.lerp(dark.colors, 0.5));
+      expect(mid.typography, light.typography.lerp(dark.typography, 0.5));
+      expect(mid.spacing, light.spacing.lerp(dark.spacing, 0.5));
+      expect(mid.radii, light.radii.lerp(dark.radii, 0.5));
+      expect(mid.borderWidths, light.borderWidths.lerp(dark.borderWidths, 0.5));
+      expect(mid.elevation, light.elevation.lerp(dark.elevation, 0.5));
+      expect(mid.stateLayers, light.stateLayers.lerp(dark.stateLayers, 0.5));
+      expect(mid.motion, light.motion.lerp(dark.motion, 0.5));
     });
 
     test('copyWith replaces one group and keeps the rest', () {
-      final copy = light.copyWith(colors: dark.colors);
+      final copy = light.copyWith(
+        brightness: Brightness.dark,
+        colors: dark.colors,
+      );
+      expect(copy.brightness, Brightness.dark);
       expect(copy.colors, dark.colors);
       expect(copy.typography, light.typography);
       expect(copy, isNot(light));
@@ -89,25 +97,32 @@ void main() {
       expect(wrapped, isA<BrandTheme>());
     });
 
-    testWidgets('AnimatedBrandTheme animates between themes', (tester) async {
-      late BrandThemeData found;
-      Widget app(BrandThemeData data) => AnimatedBrandTheme(
-        data: data,
-        child: Builder(
-          builder: (context) {
-            found = BrandTheme.of(context);
-            return const SizedBox();
-          },
-        ),
-      );
-      await tester.pumpWidget(app(BrandThemeData.light));
-      await tester.pumpWidget(app(BrandThemeData.dark));
-      await tester.pump(BrandThemeData.dark.motion.overlay ~/ 2);
-      expect(found.colors.surface, isNot(BrandThemeData.light.colors.surface));
-      expect(found.colors.surface, isNot(BrandThemeData.dark.colors.surface));
-      await tester.pumpAndSettle();
-      expect(found, BrandThemeData.dark);
-    });
+    testWidgets(
+      'AnimatedBrandTheme animates between themes',
+      skip: !hasDarkColors,
+      (tester) async {
+        late BrandThemeData found;
+        Widget app(BrandThemeData data) => AnimatedBrandTheme(
+          data: data,
+          child: Builder(
+            builder: (context) {
+              found = BrandTheme.of(context);
+              return const SizedBox();
+            },
+          ),
+        );
+        await tester.pumpWidget(app(BrandThemeData.light));
+        await tester.pumpWidget(app(BrandThemeData.dark));
+        await tester.pump(BrandThemeData.dark.motion.overlay ~/ 2);
+        expect(
+          found.colors.surface,
+          isNot(BrandThemeData.light.colors.surface),
+        );
+        expect(found.colors.surface, isNot(BrandThemeData.dark.colors.surface));
+        await tester.pumpAndSettle();
+        expect(found, BrandThemeData.dark);
+      },
+    );
   });
 
   group('BrandApp', () {
@@ -136,10 +151,15 @@ void main() {
       expect(await themeOf(tester, BrandThemeMode.dark), BrandThemeData.dark);
     });
 
-    testWidgets('system mode follows the platform brightness', (tester) async {
+    testWidgets('system mode follows the platform if the brand has dark', (
+      tester,
+    ) async {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      expect(await themeOf(tester, BrandThemeMode.system), BrandThemeData.dark);
+      expect(
+        await themeOf(tester, BrandThemeMode.system),
+        BrandTokens.hasDarkTheme ? BrandThemeData.dark : BrandThemeData.light,
+      );
     });
 
     testWidgets('sets ambient text and icon styles from tokens', (

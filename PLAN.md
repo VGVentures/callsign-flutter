@@ -25,7 +25,7 @@ Same shape as brand-forge (its decisions D01, D06, D07, D09): **the repo root is
 | Figma MCP | Variables, styles, component sets and variant props, screenshots, SVG logos and icons | used in the main session (subagents don't have it) |
 | Playwright (Node) | Crawl, computed styles, **per-component crops and forced states** | ported `collect/web.mjs` plus a new `collect/components.mjs` |
 | Artifacts (db capability) | Findings review (tokens) and component review (spec vs evidence vs golden render) | ported `findings.html` plus a new page |
-| Flutter toolchain | `very_good create`, `flutter analyze/test`, alchemist goldens, Widgetbook build | generated repo |
+| Flutter toolchain | `flutter analyze/test`, `dart format`, alchemist goldens, Widgetbook build; very_good_analysis and very_good_workflows | generated repo |
 
 ### The phase pipeline (what `/callsign-flutter` runs)
 0. **Preflight and intake.** Check node, flutter, dart, very_good_cli and gh, plus Playwright as an optional extra. Run the AskUserQuestion intake (sources, platforms, light/dark, which brand fonts and icon set, GitHub owner) and write `brand.config.json`. Scaffold `<out>`.
@@ -44,7 +44,7 @@ Same shape as brand-forge (its decisions D01, D06, D07, D09): **the repo root is
 ```
 <brand>_design_system/
   brand.config.json  research/  tokens/tokens.json  components/components.json
-  packages/<brand>_ui/                 # very_good create flutter_package
+  packages/<brand>_ui/                 # rendered from engine/flutter/template (D14)
     lib/<brand>_ui.dart
     lib/src/tokens/*.g.dart            # generated: colors, typography, spacing, radii, elevation, motion
     lib/src/theme/                     # template: BrandTheme (InheritedWidget), BrandThemeData (lerp, light/dark), BrandApp (WidgetsApp wrapper)
@@ -82,7 +82,7 @@ Work output-first: **hand-build the target Flutter repo for one fictional fixtur
 |---|---|---|
 | M0 | Bootstrap. `.claude-plugin/{plugin,marketplace}.json`, CLAUDE.md (brand-agnostic rule, generated-vs-authored rule), `docs/build/`, leak-check, then port the validator and schemas | `npm run verify` green |
 | M1 | **Reference output by hand.** Build the `fernhill` fixture as a complete monorepo: foundation, theme, 3 components (button, text field, card), Widgetbook and goldens | analyze, test and goldens green, with no Material import |
-| M2 | Engine template plus scaffold. Extract M1 into `engine/flutter/` (template files with `{{brand}}` placeholders, rendered by `scaffold.mjs`; `very_good create` for the package skeleton) and add the Dart token emitter | Scaffolding each fixture gives a repo where `flutter analyze && flutter test` pass |
+| M2 | Engine template plus scaffold. Extract M1 into `engine/flutter/` (template files with `{{brand}}` placeholders, rendered by `scaffold.mjs`, no `very_good create`, D14) and add the Dart token emitter | Scaffolding each fixture gives a repo where `flutter analyze && flutter test` pass |
 | M3 | Research port plus the component collector (`collect/components.mjs`, forced states, crops) and a Figma component-set reference | The collect test against `test/challenge-site` finds button/input/card candidates with their states |
 | M4 | Synthesis port plus app roles, then the component spec schema, `flutter-components` skill and component review Artifact | The synthesize suite passes, and fixture specs validate and contain only token refs |
 | M5 | `flutter-author`: one reference per core component (anatomy, required states, semantics, golden matrix), the `component-builder` agent and DESIGN.md generation | Agents rebuild M1's components from specs and the goldens match |

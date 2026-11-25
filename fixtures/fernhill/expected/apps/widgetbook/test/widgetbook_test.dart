@@ -1,4 +1,5 @@
 import 'package:fernhill_ui/fernhill_ui.dart';
+import 'package:fernhill_widgetbook/use_cases/use_cases.dart';
 import 'package:fernhill_widgetbook/widgetbook.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +25,9 @@ void main() {
     final all = components(FernhillWidgetbook.directories).toList();
     expect(
       all.map((c) => c.name),
-      containsAll(['FernhillButton', 'FernhillTextField', 'FernhillCard']),
+      containsAll(
+        [...atomComponents, ...moleculeComponents].map((c) => c.name),
+      ),
     );
     for (final c in all) {
       expect(c.useCases, isNotEmpty, reason: c.name);
