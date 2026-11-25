@@ -203,7 +203,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Addendum (verifier round 1):** when several states are active their overrides apply in the order of `states` (a later state wins). `foundation.stateLayer` must name a color property. Applying a review only edits token rows that exist in the spec, and the result must validate before it is written.
 - **Why:** M5 builders need a spec they can implement without the evidence, and a reviewer needs to see and change each value. Keyed maps diff and edit cleanly, and the foundation field keeps state drawing in the template (D12) instead of repeating it per spec.
 - **Cost to change:** medium after M5 (builders and references read it).
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-25)
 
 ### D26 · Specs reference semantic tokens only
 - **Phase:** M4
@@ -227,7 +227,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** specs that follow the evidence (the M5 gate could then never match the M1 goldens); regenerate the reference repo from the evidence.
 - **Why:** M1 is the known-good target; the fixture's job is to make M5 testable, and the recorded differences exercise the review.
 - **Cost to change:** low.
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-25: keep the fixture on M1 so the M5 gate can pass)
 
 ### D29 · Review pages use their own neutral chrome
 - **Phase:** M4
@@ -235,7 +235,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** copy brand-forge's page verbatim, as PLAN.md's "copy nearly verbatim" bucket says.
 - **Why:** CLAUDE.md's brand-agnostic rule: a real brand's colors and fonts may not be added to this repo, and leak-check allows hex in review pages, so it would not have caught it (P-22).
 - **Cost to change:** low (CSS only).
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-25: neutral chrome)
 
 ### D30 · Logos stay at the repo root in v1
 - **Phase:** M4
@@ -243,7 +243,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Alternatives:** bundle logos as package assets with a `<Brand>Logo` widget.
 - **Why:** a logo widget is outside the v1 core set (D03), and bundling assets needs pubspec and template work that M5 would own.
 - **Cost to change:** low.
-- **Confirm?** yes
+- **Confirm?** no (owner confirmed 2026-11-25: keep for v1, one gap per brand with a logo)
 
 ### D31 · The component review preview is drawn from tokens in HTML; goldens come later
 - **Phase:** M4
