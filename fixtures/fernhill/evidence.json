@@ -1,0 +1,3176 @@
+{
+  "version": 1,
+  "collectedAt": "2026-11-25T00:00:00.000Z",
+  "sources": [
+    {
+      "id": "fernhill:components:fernhill.example",
+      "type": "computed-style",
+      "brand": "fernhill",
+      "ref": "https://fernhill.example/",
+      "status": "ok"
+    },
+    {
+      "id": "fernhill:web:fernhill.example",
+      "type": "computed-style",
+      "brand": "fernhill",
+      "ref": "https://fernhill.example/",
+      "adapter": "generic",
+      "status": "ok"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "border-width-4b8b932e",
+      "kind": "border-width",
+      "value": "2px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 11,
+      "confidence": 0.65,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button; /profile/ button"
+        }
+      ]
+    },
+    {
+      "id": "border-width-52c575b1",
+      "kind": "border-width",
+      "value": "1px",
+      "brand": "fernhill",
+      "role": "card, button, input",
+      "count": 7,
+      "confidence": 0.61,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "color-80133c16",
+      "kind": "color",
+      "value": "#2B1B12",
+      "brand": "fernhill",
+      "role": "button-text, heading-text, body-text, link-bg, header-bg, card-text",
+      "count": 38,
+      "confidence": 0.74,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading; /shop/ heading; /profile/ heading"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ body; /shop/ body; /profile/ body"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --ink"
+        }
+      ]
+    },
+    {
+      "id": "color-993216d7",
+      "kind": "color",
+      "value": "#FFFFFF",
+      "brand": "fernhill",
+      "role": "button-text, card-bg, button-bg, input-bg, css background-color",
+      "count": 28,
+      "confidence": 0.72,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css .input; /css/app.css .input; /css/app.css .search input:focus"
+        }
+      ]
+    },
+    {
+      "id": "color-daa016dd",
+      "kind": "color",
+      "value": "#7A5A45",
+      "brand": "fernhill",
+      "role": "button-text, button-border, input-border, input-text, css color",
+      "count": 18,
+      "confidence": 0.68,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css .btn:disabled, .btn.is-disabled; /css/app.css .input; /css/app.css .input:disabled"
+        }
+      ]
+    },
+    {
+      "id": "color-481bfc76",
+      "kind": "color",
+      "value": "#FBF6EE",
+      "brand": "fernhill",
+      "role": "button-text, link-text, header-text, nav-text, card-bg, page-bg",
+      "count": 17,
+      "confidence": 0.68,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ nav; /shop/ nav; /profile/ nav"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/; /shop/; /profile/"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --cream"
+        }
+      ]
+    },
+    {
+      "id": "color-264659d3",
+      "kind": "color",
+      "value": "#E2D3BC",
+      "brand": "fernhill",
+      "role": "card-border, button-border, input-border, css background-color",
+      "count": 12,
+      "confidence": 0.65,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css .btn-ghost:active; /css/app.css .btn-ghost:active; /css/app.css .input:disabled"
+        }
+      ]
+    },
+    {
+      "id": "color-2984f411",
+      "kind": "color",
+      "value": "#8F4516",
+      "brand": "fernhill",
+      "role": "button-bg, button-text, button-border, var --ember",
+      "count": 8,
+      "confidence": 0.62,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --ember"
+        }
+      ]
+    },
+    {
+      "id": "color-0cb1b4a9",
+      "kind": "color",
+      "value": "#4A3020",
+      "brand": "fernhill",
+      "role": "button-bg, button-border, css background-color",
+      "count": 7,
+      "confidence": 0.61,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css a.order-link:hover; /css/app.css a.order-link:hover; /css/app.css .chip[aria-pressed=\"true\"]"
+        }
+      ]
+    },
+    {
+      "id": "color-e09aaadb",
+      "kind": "color",
+      "value": "#EFE4D2",
+      "brand": "fernhill",
+      "role": "button-bg, input-bg, var --oat",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button; /profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --oat"
+        }
+      ]
+    },
+    {
+      "id": "color-942672ae",
+      "kind": "color",
+      "value": "#61CE70",
+      "brand": "fernhill",
+      "role": "button-bg, css background-color",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/vendor/widget.css .rv-widget button; /vendor/widget.css .rv-widget button"
+        }
+      ]
+    },
+    {
+      "id": "color-84f95955",
+      "kind": "color",
+      "value": "#4F6B3A",
+      "brand": "fernhill",
+      "role": "button-bg, button-border, var --moss",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --moss"
+        }
+      ]
+    },
+    {
+      "id": "color-17d9190c",
+      "kind": "color",
+      "value": "#000000",
+      "brand": "fernhill",
+      "role": "button-text",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ button"
+        }
+      ]
+    },
+    {
+      "id": "color-a1763a32",
+      "kind": "color",
+      "value": "#A8322A",
+      "brand": "fernhill",
+      "role": "input-border, var --berry",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --berry"
+        }
+      ]
+    },
+    {
+      "id": "color-182b77fb",
+      "kind": "color",
+      "value": "#3E5530",
+      "brand": "fernhill",
+      "role": "css background-color",
+      "count": 2,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css .action:hover; /css/app.css .action:hover"
+        }
+      ]
+    },
+    {
+      "id": "color-fbe17f73",
+      "kind": "color",
+      "value": "#6E340F",
+      "brand": "fernhill",
+      "role": "var --ember-dark",
+      "count": 1,
+      "confidence": 0.47,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --ember-dark"
+        }
+      ]
+    },
+    {
+      "id": "color-c752dd59",
+      "kind": "color",
+      "value": "#2F6690",
+      "brand": "fernhill",
+      "role": "var --sky",
+      "count": 1,
+      "confidence": 0.47,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": ":root --sky"
+        }
+      ]
+    },
+    {
+      "id": "component-590c3bdc",
+      "kind": "component",
+      "value": {
+        "id": "card-77babd",
+        "type": "card",
+        "why": "card class",
+        "tag": "div",
+        "classes": [
+          "card"
+        ],
+        "text": "Gift box Two bags and a mug. Gift wrap Unavailable",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 194,
+          "height": 230
+        },
+        "anatomy": [
+          "heading",
+          "supporting-text",
+          "action"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderRadius": "16px",
+            "padding": "20px 20px 20px 20px",
+            "gap": "12px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "boxShadow": "#2B1B1214 0px 1px 2px 0px, #2B1B120F 0px 2px 8px 0px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/card-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "boxShadow": "#2B1B1229 0px 4px 16px 0px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/card-1-hover-1440.png"
+          }
+        },
+        "unchanged": [
+          "pressed"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component card",
+      "count": 10,
+      "confidence": 0.64,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.card",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/card-1-default-1440.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ div.card"
+        }
+      ]
+    },
+    {
+      "id": "component-7d39256d",
+      "kind": "component",
+      "value": {
+        "id": "button-989865",
+        "type": "button",
+        "hint": "primary",
+        "why": "button",
+        "tag": "button",
+        "classes": [
+          "btn",
+          "btn-primary"
+        ],
+        "text": "Order now",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 149,
+          "height": 44
+        },
+        "anatomy": [
+          "leading-icon"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#8F4516",
+            "color": "#FBF6EE",
+            "borderWidth": "2px",
+            "borderColor": "transparent",
+            "borderStyle": "solid",
+            "borderRadius": "22px",
+            "padding": "0px 20px 0px 20px",
+            "gap": "8px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "15px",
+            "fontWeight": "700",
+            "lineHeight": "15px",
+            "letterSpacing": "0.3px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#6E340F"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-1-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid",
+              "outlineOffset": "2px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-1-focus-1440.png"
+          },
+          "pressed": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#2B1B12"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-1-pressed-1440.png"
+          },
+          "disabled": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#EFE4D2",
+              "color": "#7A5A45",
+              "cursor": "not-allowed"
+            },
+            "where": "/ button.btn.btn-primary",
+            "crop": "research/fernhill/components-fernhill.example/crops/button-1-disabled-1440.png"
+          }
+        },
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component button (primary)",
+      "count": 8,
+      "confidence": 0.62,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-primary",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-1-default-1440.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button.btn.btn-primary"
+        }
+      ]
+    },
+    {
+      "id": "component-f8a8f072",
+      "kind": "component",
+      "value": {
+        "id": "app-bar-b0931d",
+        "type": "app-bar",
+        "why": "header at the top",
+        "tag": "header",
+        "classes": [
+          "app-bar"
+        ],
+        "text": "Fernhill ShopProfile",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 1440,
+          "height": 64
+        },
+        "anatomy": [
+          "action"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#2B1B12",
+            "color": "#FBF6EE",
+            "padding": "0px 24px 0px 24px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/app-bar-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component app-bar",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ header.app-bar",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/app-bar-1-default-1440.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ header.app-bar"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ header.app-bar"
+        }
+      ]
+    },
+    {
+      "id": "component-1c8ba1b0",
+      "kind": "component",
+      "value": {
+        "id": "list-tile-9753cc",
+        "type": "list-tile",
+        "why": "list item class",
+        "tag": "li",
+        "classes": [
+          "list-item"
+        ],
+        "text": "JR Profile",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 480,
+          "height": 57
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "color": "#2B1B12",
+            "borderWidth": "0px 0px 1px 0px",
+            "borderColor": "#2B1B12 #2B1B12 #E2D3BC #2B1B12",
+            "borderStyle": "none",
+            "padding": "8px 16px 8px 16px",
+            "gap": "16px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/list-tile-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#EFE4D2"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/list-tile-1-hover-1440.png"
+          }
+        },
+        "unchanged": [
+          "pressed",
+          "selected"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component list-tile",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ li.list-item",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/list-tile-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-6bf25337",
+      "kind": "component",
+      "value": {
+        "id": "nav-item-a4586c",
+        "type": "nav-item",
+        "why": "link inside a bottom nav or tab list",
+        "tag": "a",
+        "classes": [],
+        "text": "Shop",
+        "viewports": [
+          390
+        ],
+        "box": {
+          "width": 53,
+          "height": 57
+        },
+        "anatomy": [
+          "trailing-icon"
+        ],
+        "default": {
+          "styles": {
+            "color": "#7A5A45",
+            "padding": "4px 12px 4px 12px",
+            "gap": "2px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "18px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/nav-item-1-default-390.png"
+        },
+        "states": {
+          "selected": {
+            "how": "observed",
+            "changed": {
+              "color": "#8F4516",
+              "fontWeight": "700"
+            },
+            "where": "/ a",
+            "crop": "research/fernhill/components-fernhill.example/crops/nav-item-1-selected-390.png"
+          }
+        },
+        "unchanged": [
+          "hover",
+          "focus",
+          "pressed"
+        ],
+        "browserDefault": [
+          "focus"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component nav-item",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/nav-item-1-default-390.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ a"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ a"
+        }
+      ]
+    },
+    {
+      "id": "component-d5d0f102",
+      "kind": "component",
+      "value": {
+        "id": "checkbox-0fb409",
+        "type": "checkbox",
+        "why": "input[type=checkbox]",
+        "tag": "input",
+        "classes": [],
+        "text": "on",
+        "label": "Gift wrap",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 20,
+          "height": 20
+        },
+        "anatomy": [],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderWidth": "2px",
+            "borderColor": "#7A5A45",
+            "borderStyle": "solid",
+            "borderRadius": "4px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/checkbox-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "borderColor": "#2B1B12"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/checkbox-1-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid",
+              "outlineOffset": "2px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/checkbox-1-focus-1440.png"
+          },
+          "disabled": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#EFE4D2",
+              "borderColor": "#E2D3BC"
+            },
+            "where": "/profile/ input",
+            "crop": "research/fernhill/components-fernhill.example/crops/checkbox-1-disabled-1440.png"
+          },
+          "selected": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#8F4516",
+              "borderColor": "#8F4516"
+            },
+            "where": "/profile/ input",
+            "crop": "research/fernhill/components-fernhill.example/crops/checkbox-1-selected-1440.png"
+          }
+        },
+        "unchanged": [
+          "pressed"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component checkbox",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ input",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/checkbox-1-default-1440.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "component-9f34d013",
+      "kind": "component",
+      "value": {
+        "id": "avatar-965939",
+        "type": "avatar",
+        "why": "avatar class",
+        "tag": "span",
+        "classes": [
+          "avatar"
+        ],
+        "text": "JR",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 40,
+          "height": 40
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#4F6B3A",
+            "color": "#FBF6EE",
+            "borderRadius": "50%",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "700",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/avatar-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component avatar",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ span.avatar",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/avatar-1-default-1440.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ span.avatar"
+        }
+      ]
+    },
+    {
+      "id": "component-dcfbf244",
+      "kind": "component",
+      "value": {
+        "id": "tab-392d84",
+        "type": "tab",
+        "why": "role=tab",
+        "tag": "button",
+        "role": "tab",
+        "classes": [],
+        "text": "Gear",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 66,
+          "height": 45
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "color": "#7A5A45",
+            "borderWidth": "0px 0px 3px 0px",
+            "borderColor": "#7A5A45 #7A5A45 transparent #7A5A45",
+            "borderStyle": "none",
+            "padding": "12px 16px 12px 16px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "15px",
+            "fontWeight": "600",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/tab-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "color": "#2B1B12",
+              "borderColor": "#2B1B12 #2B1B12 transparent #2B1B12"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/tab-1-hover-1440.png"
+          },
+          "selected": {
+            "how": "observed",
+            "changed": {
+              "color": "#8F4516",
+              "borderColor": "#8F4516"
+            },
+            "where": "/shop/ button",
+            "crop": "research/fernhill/components-fernhill.example/crops/tab-1-selected-1440.png"
+          }
+        },
+        "unchanged": [
+          "focus",
+          "pressed"
+        ],
+        "browserDefault": [
+          "focus"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component tab",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/tab-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-d0191fb7",
+      "kind": "component",
+      "value": {
+        "id": "chip-cc0313",
+        "type": "chip",
+        "why": "chip class",
+        "tag": "button",
+        "classes": [
+          "chip"
+        ],
+        "text": "Dark roast",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 91,
+          "height": 32
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderWidth": "1px",
+            "borderColor": "#E2D3BC",
+            "borderStyle": "solid",
+            "borderRadius": "8px",
+            "padding": "0px 12px 0px 12px",
+            "fontFamily": "Arial",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/chip-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#EFE4D2"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/chip-1-hover-1440.png"
+          },
+          "selected": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#4A3020",
+              "color": "#FBF6EE",
+              "borderColor": "#4A3020"
+            },
+            "where": "/shop/ button.chip",
+            "crop": "research/fernhill/components-fernhill.example/crops/chip-1-selected-1440.png"
+          }
+        },
+        "unchanged": [
+          "focus",
+          "pressed",
+          "disabled"
+        ],
+        "browserDefault": [
+          "focus"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component chip",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button.chip",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/chip-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-ab077e7f",
+      "kind": "component",
+      "value": {
+        "id": "bottom-nav-b9ea11",
+        "type": "bottom-nav",
+        "why": "bottom nav class",
+        "tag": "nav",
+        "classes": [
+          "tab-bar"
+        ],
+        "text": "Home Shop Profile",
+        "label": "Main",
+        "viewports": [
+          390
+        ],
+        "box": {
+          "width": 390,
+          "height": 64
+        },
+        "anatomy": [
+          "action",
+          "leading-icon",
+          "trailing-icon"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderWidth": "1px 0px 0px 0px",
+            "borderColor": "#E2D3BC #2B1B12 #2B1B12 #2B1B12",
+            "borderStyle": "solid",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/bottom-nav-1-default-390.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component bottom-nav",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ nav.tab-bar",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/bottom-nav-1-default-390.png"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ nav.tab-bar"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ nav.tab-bar"
+        }
+      ]
+    },
+    {
+      "id": "component-af30798d",
+      "kind": "component",
+      "value": {
+        "id": "button-395736",
+        "type": "button",
+        "hint": "secondary",
+        "why": "link with a button class",
+        "tag": "a",
+        "classes": [
+          "btn",
+          "btn-secondary"
+        ],
+        "text": "Browse beans",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 150,
+          "height": 44
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "color": "#8F4516",
+            "borderWidth": "2px",
+            "borderColor": "#8F4516",
+            "borderStyle": "solid",
+            "borderRadius": "22px",
+            "padding": "0px 20px 0px 20px",
+            "gap": "8px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "15px",
+            "fontWeight": "700",
+            "lineHeight": "15px",
+            "letterSpacing": "0.3px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-2-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#8F45161F"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-2-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid",
+              "outlineOffset": "2px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-2-focus-1440.png"
+          },
+          "pressed": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#8F451633"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-2-pressed-1440.png"
+          },
+          "disabled": {
+            "how": "observed",
+            "changed": {
+              "color": "#7A5A45",
+              "borderColor": "transparent",
+              "cursor": "not-allowed",
+              "backgroundColor": "#EFE4D2"
+            },
+            "where": "/shop/ a.btn.btn-secondary.is-disabled",
+            "crop": "research/fernhill/components-fernhill.example/crops/button-2-disabled-1440.png"
+          }
+        },
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component button (secondary)",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.btn.btn-secondary",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-2-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-c57624a8",
+      "kind": "component",
+      "value": {
+        "id": "button-da6920",
+        "type": "button",
+        "hint": "ghost",
+        "why": "button",
+        "tag": "button",
+        "classes": [
+          "btn",
+          "btn-ghost"
+        ],
+        "text": "Skip",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 61,
+          "height": 44
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "color": "#2B1B12",
+            "borderWidth": "2px",
+            "borderColor": "transparent",
+            "borderStyle": "solid",
+            "borderRadius": "22px",
+            "padding": "0px 12px 0px 12px",
+            "gap": "8px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "15px",
+            "fontWeight": "700",
+            "lineHeight": "15px",
+            "letterSpacing": "0.3px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-3-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#EFE4D2"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-3-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid",
+              "outlineOffset": "2px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-3-focus-1440.png"
+          },
+          "pressed": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#E2D3BC"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-3-pressed-1440.png"
+          },
+          "disabled": {
+            "how": "attribute",
+            "changed": {
+              "color": "#7A5A45",
+              "cursor": "not-allowed",
+              "backgroundColor": "#EFE4D2"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-3-disabled-1440.png"
+          }
+        },
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component button (ghost)",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-ghost",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-3-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-06465293",
+      "kind": "component",
+      "value": {
+        "id": "button-5cad3e",
+        "type": "button",
+        "why": "role=button",
+        "tag": "div",
+        "role": "button",
+        "classes": [
+          "action"
+        ],
+        "text": "Reorder last",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 119,
+          "height": 44
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#4F6B3A",
+            "color": "#FBF6EE",
+            "borderRadius": "8px",
+            "padding": "10px 16px 10px 16px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-4-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#3E5530"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-4-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-4-focus-1440.png"
+          }
+        },
+        "unchanged": [
+          "pressed",
+          "disabled"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component button",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.action",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-4-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-3ebef7fa",
+      "kind": "component",
+      "value": {
+        "id": "button-63fb6e",
+        "type": "button",
+        "hint": "link",
+        "why": "link drawn as a button (fill or border, padding, short text)",
+        "tag": "a",
+        "classes": [
+          "order-link"
+        ],
+        "text": "Pick up in store",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 167,
+          "height": 48
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#2B1B12",
+            "color": "#FBF6EE",
+            "borderRadius": "4px",
+            "padding": "12px 24px 12px 24px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "700",
+            "lineHeight": "24px",
+            "cursor": "pointer"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-5-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#4A3020"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/button-5-hover-1440.png"
+          }
+        },
+        "unchanged": [
+          "focus",
+          "pressed",
+          "disabled"
+        ],
+        "browserDefault": [
+          "focus"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component button (link)",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.order-link",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-5-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-7fb08120",
+      "kind": "component",
+      "value": {
+        "id": "card-2566ff",
+        "type": "card",
+        "why": "article with its own background, border or shadow",
+        "tag": "article",
+        "classes": [
+          "product"
+        ],
+        "text": "Pour-over kit Ceramic dripper and filters.",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 280,
+          "height": 118
+        },
+        "anatomy": [
+          "heading",
+          "supporting-text"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FBF6EE",
+            "color": "#2B1B12",
+            "borderWidth": "1px",
+            "borderColor": "#E2D3BC",
+            "borderStyle": "solid",
+            "borderRadius": "12px",
+            "padding": "16px 16px 16px 16px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/card-2-default-1440.png"
+        },
+        "states": {},
+        "unchanged": [
+          "hover",
+          "pressed"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component card",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ article.product",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/card-2-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-f8db94ae",
+      "kind": "component",
+      "value": {
+        "id": "badge-9c0cf7",
+        "type": "badge",
+        "why": "badge class",
+        "tag": "span",
+        "classes": [
+          "badge"
+        ],
+        "text": "3",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 20,
+          "height": 22
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#A8322A",
+            "color": "#FFFFFF",
+            "borderRadius": "10px",
+            "padding": "2px 6px 2px 6px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "700",
+            "lineHeight": "18px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/badge-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component badge",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ span.badge",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/badge-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-49ca2a10",
+      "kind": "component",
+      "value": {
+        "id": "button-d40900",
+        "type": "button",
+        "why": "button",
+        "tag": "button",
+        "classes": [],
+        "text": "Read reviews",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 101,
+          "height": 27
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#61CE70",
+            "color": "#FFFFFF",
+            "borderRadius": "3px",
+            "padding": "6px 10px 6px 10px",
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "cursor": "default"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/button-6-default-1440.png"
+        },
+        "states": {},
+        "unchanged": [
+          "hover",
+          "focus",
+          "pressed",
+          "disabled"
+        ],
+        "browserDefault": [
+          "focus"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component button",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/button-6-default-1440.png"
+        }
+      ],
+      "noise": "third-party review widget (vendor/widget.css), not the brand"
+    },
+    {
+      "id": "component-f423d50e",
+      "kind": "component",
+      "value": {
+        "id": "toast-e68641",
+        "type": "toast",
+        "why": "role=status",
+        "tag": "div",
+        "role": "status",
+        "classes": [
+          "toast"
+        ],
+        "text": "Order placed. Ready in 10 minutes.",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 288,
+          "height": 52
+        },
+        "anatomy": [
+          "label"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#2B1B12",
+            "color": "#FBF6EE",
+            "borderRadius": "8px",
+            "padding": "14px 18px 14px 18px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "boxShadow": "#2B1B1240 0px 6px 24px 0px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/toast-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component toast",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.toast",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/toast-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-c46cd12c",
+      "kind": "component",
+      "value": {
+        "id": "dialog-47a3dc",
+        "type": "dialog",
+        "why": "dialog",
+        "tag": "dialog",
+        "classes": [
+          "dialog"
+        ],
+        "text": "Leave the queue?Your order will be cancelled.Leave",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 260,
+          "height": 184
+        },
+        "anatomy": [
+          "heading",
+          "supporting-text",
+          "action"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderRadius": "24px",
+            "padding": "24px 24px 24px 24px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px",
+            "boxShadow": "#2B1B124D 0px 12px 40px 0px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/dialog-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": [],
+        "opened": true
+      },
+      "brand": "fernhill",
+      "role": "component dialog",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ dialog.dialog",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/dialog-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-79558a8f",
+      "kind": "component",
+      "value": {
+        "id": "search-field-33cb97",
+        "type": "search-field",
+        "why": "input[type=search]",
+        "tag": "input",
+        "classes": [],
+        "text": "Search coffee",
+        "label": "Search coffee",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 222,
+          "height": 40
+        },
+        "anatomy": [
+          "placeholder"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#EFE4D2",
+            "color": "#000000",
+            "borderRadius": "20px",
+            "padding": "0px 16px 0px 40px",
+            "fontFamily": "Arial",
+            "fontSize": "15px",
+            "fontWeight": "400",
+            "cursor": "text",
+            "caretColor": "transparent"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/search-field-1-default-1440.png"
+        },
+        "states": {
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "backgroundColor": "#FFFFFF",
+              "outlineColor": "#2F6690",
+              "outlineWidth": "2px",
+              "outlineStyle": "solid"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/search-field-1-focus-1440.png"
+          }
+        },
+        "unchanged": [
+          "hover",
+          "disabled"
+        ],
+        "browserDefault": [
+          "disabled"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component search-field",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ input",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/search-field-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-058448e4",
+      "kind": "component",
+      "value": {
+        "id": "tabs-331b92",
+        "type": "tabs",
+        "why": "role=tablist",
+        "tag": "div",
+        "role": "tablist",
+        "classes": [],
+        "text": "Beans Gear Gifts",
+        "label": "Category",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 1376,
+          "height": 46
+        },
+        "anatomy": [
+          "action"
+        ],
+        "default": {
+          "styles": {
+            "color": "#2B1B12",
+            "borderWidth": "0px 0px 1px 0px",
+            "borderColor": "#2B1B12 #2B1B12 #E2D3BC #2B1B12",
+            "borderStyle": "none",
+            "gap": "4px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/tabs-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component tabs",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ div",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/tabs-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-8fdbf32b",
+      "kind": "component",
+      "value": {
+        "id": "text-field-28ab3a",
+        "type": "text-field",
+        "why": "input[type=text]",
+        "tag": "input",
+        "classes": [
+          "input"
+        ],
+        "text": "Your name",
+        "label": "Name",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 360,
+          "height": 48
+        },
+        "anatomy": [
+          "field-label",
+          "placeholder"
+        ],
+        "default": {
+          "styles": {
+            "backgroundColor": "#FFFFFF",
+            "color": "#2B1B12",
+            "borderWidth": "1px",
+            "borderColor": "#7A5A45",
+            "borderStyle": "solid",
+            "borderRadius": "8px",
+            "padding": "0px 14px 0px 14px",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "cursor": "text",
+            "caretColor": "transparent"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/text-field-1-default-1440.png"
+        },
+        "states": {
+          "hover": {
+            "how": "forced-pseudo",
+            "changed": {
+              "borderColor": "#2B1B12"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/text-field-1-hover-1440.png"
+          },
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "borderColor": "#2F6690",
+              "boxShadow": "#2F669040 0px 0px 0px 3px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/text-field-1-focus-1440.png"
+          },
+          "error": {
+            "how": "observed",
+            "changed": {
+              "borderColor": "#A8322A",
+              "boxShadow": "#A8322A 0px 0px 0px 1px"
+            },
+            "where": "/profile/ input#email.input",
+            "crop": "research/fernhill/components-fernhill.example/crops/text-field-1-error-1440.png"
+          },
+          "disabled": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#EFE4D2",
+              "color": "#7A5A45",
+              "borderColor": "#E2D3BC",
+              "cursor": "default"
+            },
+            "where": "/profile/ input#member.input",
+            "crop": "research/fernhill/components-fernhill.example/crops/text-field-1-disabled-1440.png"
+          }
+        },
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component text-field",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ input#name.input",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/text-field-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-0a943a06",
+      "kind": "component",
+      "value": {
+        "id": "radio-3036fd",
+        "type": "radio",
+        "why": "input[type=radio]",
+        "tag": "input",
+        "classes": [],
+        "text": "on",
+        "label": "Large",
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 20,
+          "height": 20
+        },
+        "anatomy": [
+          "field-label"
+        ],
+        "default": {
+          "styles": {
+            "color": "#000000",
+            "borderRadius": "50%",
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "cursor": "default",
+            "caretColor": "transparent",
+            "accentColor": "#8F4516"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/radio-1-default-1440.png"
+        },
+        "states": {
+          "selected": {
+            "how": "observed",
+            "changed": {},
+            "native": true,
+            "where": "/profile/ input",
+            "crop": "research/fernhill/components-fernhill.example/crops/radio-1-selected-1440.png"
+          }
+        },
+        "unchanged": [
+          "hover",
+          "focus",
+          "pressed",
+          "disabled"
+        ],
+        "browserDefault": [
+          "focus",
+          "disabled"
+        ],
+        "native": true
+      },
+      "brand": "fernhill",
+      "role": "component radio",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ input",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/radio-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-3526d7f2",
+      "kind": "component",
+      "value": {
+        "id": "switch-b66bf6",
+        "type": "switch",
+        "why": "role=switch",
+        "tag": "button",
+        "role": "switch",
+        "classes": [
+          "switch"
+        ],
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 52,
+          "height": 32
+        },
+        "anatomy": [],
+        "default": {
+          "styles": {
+            "backgroundColor": "#EFE4D2",
+            "color": "#000000",
+            "borderWidth": "2px",
+            "borderColor": "#7A5A45",
+            "borderStyle": "solid",
+            "borderRadius": "16px",
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "cursor": "pointer"
+          },
+          "pseudo": {
+            "after": {
+              "content": "\"\"",
+              "width": "20px",
+              "height": "20px",
+              "backgroundColor": "#7A5A45",
+              "borderRadius": "50%",
+              "left": "4px"
+            }
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/switch-1-default-1440.png"
+        },
+        "states": {
+          "focus": {
+            "how": "forced-pseudo",
+            "changed": {
+              "outlineColor": "#2F6690",
+              "outlineWidth": "3px",
+              "outlineStyle": "solid",
+              "outlineOffset": "2px"
+            },
+            "crop": "research/fernhill/components-fernhill.example/crops/switch-1-focus-1440.png"
+          },
+          "selected": {
+            "how": "observed",
+            "changed": {
+              "backgroundColor": "#4F6B3A",
+              "borderColor": "#4F6B3A",
+              "::after": {
+                "content": "\"\"",
+                "width": "20px",
+                "height": "20px",
+                "backgroundColor": "#FFFFFF",
+                "borderRadius": "50%",
+                "left": "26px"
+              }
+            },
+            "where": "/profile/ button.switch",
+            "crop": "research/fernhill/components-fernhill.example/crops/switch-1-selected-1440.png"
+          }
+        },
+        "unchanged": [
+          "hover",
+          "pressed",
+          "disabled"
+        ],
+        "browserDefault": [
+          "disabled"
+        ]
+      },
+      "brand": "fernhill",
+      "role": "component switch",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ button.switch",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/switch-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "component-4f565968",
+      "kind": "component",
+      "value": {
+        "id": "divider-fc43f1",
+        "type": "divider",
+        "why": "hr",
+        "tag": "hr",
+        "classes": [],
+        "viewports": [
+          1440,
+          390
+        ],
+        "box": {
+          "width": 1376,
+          "height": 1
+        },
+        "anatomy": [],
+        "default": {
+          "styles": {
+            "color": "#808080",
+            "borderWidth": "1px 0px 0px 0px",
+            "borderColor": "#E2D3BC #808080 #808080 #808080",
+            "borderStyle": "solid",
+            "fontFamily": "\"Source Sans 3\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24px"
+          },
+          "crop": "research/fernhill/components-fernhill.example/crops/divider-1-default-1440.png"
+        },
+        "states": {},
+        "unchanged": []
+      },
+      "brand": "fernhill",
+      "role": "component divider",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ hr",
+          "screenshot": "research/fernhill/components-fernhill.example/crops/divider-1-default-1440.png"
+        }
+      ]
+    },
+    {
+      "id": "font-family-b84cc6b3",
+      "kind": "font-family",
+      "value": "Source Sans 3",
+      "brand": "fernhill",
+      "role": "button, body, link, header, nav, card",
+      "count": 44,
+      "confidence": 0.75,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ body; /shop/ body; /profile/ body"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ nav; /shop/ nav; /profile/ nav"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css body; /css/app.css .btn; /css/app.css .input"
+        }
+      ]
+    },
+    {
+      "id": "font-family-f36db9c1",
+      "kind": "font-family",
+      "value": "Lora",
+      "brand": "fernhill",
+      "role": "heading, card, css font-family",
+      "count": 12,
+      "confidence": 0.65,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading; /shop/ heading; /profile/ heading"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/css/app.css h1, h2, h3; /css/app.css .card__title"
+        }
+      ]
+    },
+    {
+      "id": "font-family-41a22459",
+      "kind": "font-family",
+      "value": "Arial",
+      "brand": "fernhill",
+      "role": "button, css font-family",
+      "count": 7,
+      "noise": "generic default or fallback font",
+      "confidence": 0.61,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button; /profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/vendor/widget.css .rv-widget"
+        }
+      ]
+    },
+    {
+      "id": "font-size-a6073144",
+      "kind": "font-size",
+      "value": "16px",
+      "brand": "fernhill",
+      "role": "button, body, link, header, nav, card",
+      "count": 28,
+      "confidence": 0.72,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ body; /shop/ body; /profile/ body"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ nav; /shop/ nav; /profile/ nav"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "font-size-a02612f4",
+      "kind": "font-size",
+      "value": "15px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 12,
+      "confidence": 0.65,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "font-size-c2fa03ff",
+      "kind": "font-size",
+      "value": "20px",
+      "brand": "fernhill",
+      "role": "card",
+      "count": 5,
+      "confidence": 0.59,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        }
+      ]
+    },
+    {
+      "id": "font-size-2dc80c44",
+      "kind": "font-size",
+      "value": "13.3333px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /profile/ button"
+        }
+      ]
+    },
+    {
+      "id": "font-size-d257decd",
+      "kind": "font-size",
+      "value": "32px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading; /shop/ heading; /profile/ heading"
+        }
+      ]
+    },
+    {
+      "id": "font-size-abd78844",
+      "kind": "font-size",
+      "value": "14px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "font-size-100141ad",
+      "kind": "font-size",
+      "value": "24px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading"
+        }
+      ]
+    },
+    {
+      "id": "font-size-1eda895b",
+      "kind": "font-size",
+      "value": "18.72px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading"
+        }
+      ]
+    },
+    {
+      "id": "font-weight-af92ec01",
+      "kind": "font-weight",
+      "value": "400",
+      "brand": "fernhill",
+      "role": "button, body, header, nav, card, input",
+      "count": 33,
+      "confidence": 0.73,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button; /profile/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ body; /shop/ body; /profile/ body"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ nav; /shop/ nav; /profile/ nav"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "font-weight-be3c71f6",
+      "kind": "font-weight",
+      "value": "700",
+      "brand": "fernhill",
+      "role": "button, heading, link, card",
+      "count": 20,
+      "confidence": 0.69,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading; /shop/ heading; /profile/ heading"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        }
+      ]
+    },
+    {
+      "id": "font-weight-6923c868",
+      "kind": "font-weight",
+      "value": "600",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "letter-spacing-6e7ae299",
+      "kind": "letter-spacing",
+      "value": "0.3px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 9,
+      "confidence": 0.63,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "line-height-b64964ec",
+      "kind": "line-height",
+      "value": "24px",
+      "brand": "fernhill",
+      "role": "button, body, link, header, nav, card",
+      "count": 25,
+      "confidence": 0.71,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ body; /shop/ body; /profile/ body"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ header; /shop/ header; /profile/ header"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ nav; /shop/ nav; /profile/ nav"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        }
+      ]
+    },
+    {
+      "id": "line-height-f796fc1c",
+      "kind": "line-height",
+      "value": "15px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 9,
+      "confidence": 0.63,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "line-height-860432f1",
+      "kind": "line-height",
+      "value": "30px",
+      "brand": "fernhill",
+      "role": "card",
+      "count": 5,
+      "confidence": 0.59,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        }
+      ]
+    },
+    {
+      "id": "line-height-af4de050",
+      "kind": "line-height",
+      "value": "48px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 3,
+      "confidence": 0.56,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading; /shop/ heading; /profile/ heading"
+        }
+      ]
+    },
+    {
+      "id": "line-height-f7863cc9",
+      "kind": "line-height",
+      "value": "36px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading"
+        }
+      ]
+    },
+    {
+      "id": "line-height-f3319faf",
+      "kind": "line-height",
+      "value": "28.08px",
+      "brand": "fernhill",
+      "role": "heading",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ heading"
+        }
+      ]
+    },
+    {
+      "id": "motion-duration-572d6446",
+      "kind": "motion-duration",
+      "value": "0.16s",
+      "brand": "fernhill",
+      "role": "button, sweep",
+      "count": 18,
+      "confidence": 0.68,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button.btn; / a.btn; /shop/ button.btn"
+        }
+      ]
+    },
+    {
+      "id": "motion-easing-550207e9",
+      "kind": "motion-easing",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "brand": "fernhill",
+      "role": "button, sweep",
+      "count": 18,
+      "confidence": 0.68,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button.btn; / a.btn; /shop/ button.btn"
+        }
+      ]
+    },
+    {
+      "id": "radius-01de993b",
+      "kind": "radius",
+      "value": "22px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 9,
+      "confidence": 0.63,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button; /shop/ button"
+        }
+      ]
+    },
+    {
+      "id": "radius-1404f541",
+      "kind": "radius",
+      "value": "16px",
+      "brand": "fernhill",
+      "role": "card, button",
+      "count": 7,
+      "confidence": 0.61,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ button"
+        }
+      ]
+    },
+    {
+      "id": "radius-ebe2ef19",
+      "kind": "radius",
+      "value": "8px",
+      "brand": "fernhill",
+      "role": "button, input",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "radius-6ca42c4f",
+      "kind": "radius",
+      "value": "3px",
+      "brand": "fernhill",
+      "role": "button",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button"
+        }
+      ]
+    },
+    {
+      "id": "radius-3f07e0b5",
+      "kind": "radius",
+      "value": "4px",
+      "brand": "fernhill",
+      "role": "link",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ link"
+        }
+      ]
+    },
+    {
+      "id": "radius-9fccf4fc",
+      "kind": "radius",
+      "value": "12px",
+      "brand": "fernhill",
+      "role": "card",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card"
+        }
+      ]
+    },
+    {
+      "id": "shadow-a7da2484",
+      "kind": "shadow",
+      "value": "rgba(43, 27, 18, 0.08) 0px 1px 2px 0px, rgba(43, 27, 18, 0.06) 0px 2px 8px 0px",
+      "brand": "fernhill",
+      "role": "card",
+      "count": 5,
+      "confidence": 0.59,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ card; /shop/ card"
+        }
+      ]
+    },
+    {
+      "id": "shadow-c2cc2264",
+      "kind": "shadow",
+      "value": "rgb(168, 50, 42) 0px 0px 0px 1px",
+      "brand": "fernhill",
+      "role": "input",
+      "count": 1,
+      "confidence": 0.5,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/profile/ input"
+        }
+      ]
+    },
+    {
+      "id": "size-36e28277",
+      "kind": "size",
+      "value": "44px",
+      "brand": "fernhill",
+      "role": "button height",
+      "count": 14,
+      "confidence": 0.66,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-primary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.btn.btn-secondary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-ghost"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.action"
+        }
+      ]
+    },
+    {
+      "id": "size-765bc57f",
+      "kind": "size",
+      "value": "64px",
+      "brand": "fernhill",
+      "role": "app-bar height, bottom-nav height",
+      "count": 9,
+      "confidence": 0.63,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ header.app-bar"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ nav.tab-bar"
+        }
+      ]
+    },
+    {
+      "id": "size-50f69f3e",
+      "kind": "size",
+      "value": "57px",
+      "brand": "fernhill",
+      "role": "list-tile height",
+      "count": 6,
+      "confidence": 0.6,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ li.list-item"
+        }
+      ]
+    },
+    {
+      "id": "size-47c4666c",
+      "kind": "size",
+      "value": "48px",
+      "brand": "fernhill",
+      "role": "button height, text-field height",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.order-link"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ input#name.input"
+        }
+      ]
+    },
+    {
+      "id": "size-42b7f55a",
+      "kind": "size",
+      "value": "32px",
+      "brand": "fernhill",
+      "role": "chip height",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button.chip"
+        }
+      ]
+    },
+    {
+      "id": "size-eedb66c9",
+      "kind": "size",
+      "value": "27px",
+      "brand": "fernhill",
+      "role": "button height",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button"
+        }
+      ]
+    },
+    {
+      "id": "size-0bdd17a6",
+      "kind": "size",
+      "value": "40px",
+      "brand": "fernhill",
+      "role": "search-field height",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ input"
+        }
+      ]
+    },
+    {
+      "id": "spacing-908e370c",
+      "kind": "spacing",
+      "value": "20px",
+      "brand": "fernhill",
+      "role": "button padding-x, card padding-y, card padding-x",
+      "count": 30,
+      "confidence": 0.72,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-primary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.btn.btn-secondary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.card"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.card"
+        }
+      ]
+    },
+    {
+      "id": "spacing-91a40b90",
+      "kind": "spacing",
+      "value": "12px",
+      "brand": "fernhill",
+      "role": "button padding-x, button padding-y, card gap, tab padding-y, chip padding-x, nav-item padding-x",
+      "count": 28,
+      "confidence": 0.72,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-ghost"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.order-link"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.card"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button.chip"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a"
+        }
+      ]
+    },
+    {
+      "id": "spacing-d6c43253",
+      "kind": "spacing",
+      "value": "16px",
+      "brand": "fernhill",
+      "role": "button padding-x, card padding-y, card padding-x, tab padding-x, list-tile padding-x, list-tile gap",
+      "count": 22,
+      "confidence": 0.7,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.action"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ article.product"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ article.product"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ button"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ li.list-item"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ li.list-item"
+        }
+      ]
+    },
+    {
+      "id": "spacing-5fcdc873",
+      "kind": "spacing",
+      "value": "8px",
+      "brand": "fernhill",
+      "role": "button gap, list-tile padding-y",
+      "count": 18,
+      "confidence": 0.68,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-primary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.btn.btn-secondary"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button.btn.btn-ghost"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ li.list-item"
+        }
+      ]
+    },
+    {
+      "id": "spacing-56b27062",
+      "kind": "spacing",
+      "value": "24px",
+      "brand": "fernhill",
+      "role": "app-bar padding-x, button padding-x, dialog padding-y, dialog padding-x",
+      "count": 12,
+      "confidence": 0.65,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ header.app-bar"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a.order-link"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ dialog.dialog"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ dialog.dialog"
+        }
+      ]
+    },
+    {
+      "id": "spacing-3ebc85e2",
+      "kind": "spacing",
+      "value": "2px",
+      "brand": "fernhill",
+      "role": "badge padding-y, nav-item gap",
+      "count": 8,
+      "confidence": 0.62,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ span.badge"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a"
+        }
+      ]
+    },
+    {
+      "id": "spacing-a42c1c58",
+      "kind": "spacing",
+      "value": "4px",
+      "brand": "fernhill",
+      "role": "tabs gap, nav-item padding-y",
+      "count": 8,
+      "confidence": 0.62,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/shop/ div"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ a"
+        }
+      ]
+    },
+    {
+      "id": "spacing-0d8d46ec",
+      "kind": "spacing",
+      "value": "10px",
+      "brand": "fernhill",
+      "role": "button padding-y, button padding-x",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.action"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button"
+        }
+      ]
+    },
+    {
+      "id": "spacing-f502e386",
+      "kind": "spacing",
+      "value": "6px",
+      "brand": "fernhill",
+      "role": "badge padding-x, button padding-y",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ span.badge"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ button"
+        }
+      ]
+    },
+    {
+      "id": "spacing-b2ea3c10",
+      "kind": "spacing",
+      "value": "14px",
+      "brand": "fernhill",
+      "role": "toast padding-y, text-field padding-x",
+      "count": 4,
+      "confidence": 0.58,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.toast"
+        },
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/profile/ input#name.input"
+        }
+      ]
+    },
+    {
+      "id": "spacing-32c5687c",
+      "kind": "spacing",
+      "value": "18px",
+      "brand": "fernhill",
+      "role": "toast padding-x",
+      "count": 2,
+      "confidence": 0.54,
+      "sources": [
+        {
+          "source": "fernhill:components:fernhill.example",
+          "where": "/ div.toast"
+        }
+      ]
+    },
+    {
+      "id": "transition-bdd034ab",
+      "kind": "transition",
+      "value": "background-color, box-shadow",
+      "brand": "fernhill",
+      "role": "sweep",
+      "count": 9,
+      "confidence": 0.63,
+      "sources": [
+        {
+          "source": "fernhill:web:fernhill.example",
+          "where": "/ button.btn; / a.btn; /shop/ button.btn"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "callsign-flutter/components@1",
+  "title": "callsign-flutter component specs",
+  "description": "components/components.json: one spec per component the evidence supports (D25). Specs hold token references only, never literals: every value in a token map is a {semantic.…} reference that resolves in tokens/tokens.json, or \"none\" (checked by checkComponents). component-builder agents (M5) write one widget per spec; everything without evidence is a gap.",
+  "type": "object",
+  "required": ["version", "brand", "components", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$description": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "brand": { "type": "string", "description": "Brand id from brand.config.json (same as tokens.json $extensions.forge.brand)." },
+    "components": {
+      "type": "object",
+      "description": "Keyed by component id (kebab-case, e.g. button, text-field, list-tile). The widget class is <Brand><Name> (D09).",
+      "additionalProperties": { "$ref": "#/$defs/component" }
+    },
+    "gaps": {
+      "type": "array",
+      "description": "Core components (D03) and parts with no evidence, or rejected in review. Each becomes a line in the gaps backlog (M5).",
+      "items": {
+        "type": "object",
+        "required": ["type", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "why": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "rejected": { "const": true, "description": "Set when the requester rejected a proposed spec." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "tokenValue": {
+      "type": "string",
+      "pattern": "^(none|\\{semantic\\.[a-z0-9-]+(\\.[a-z0-9-]+)+\\})$",
+      "description": "A {semantic.…} reference, or none (the part has no such value, e.g. no background)."
+    },
+    "tokenMap": {
+      "type": "object",
+      "description": "<part>.<property> -> token. Properties: background, foreground, border-color, overlay-color, icon-color, cursor-color, selection-color, placeholder-color, track-color, thumb-color, indicator-color (color roles); text-style (type roles); padding, padding-x, padding-y, gap, min-height, min-width, size (spacing); radius (radius); border-width (border-width); elevation (elevation); opacity (state); duration, easing (motion).",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/tokenValue" }
+    },
+    "stateMap": {
+      "type": "object",
+      "description": "Token overrides per interaction state, on top of the variant's (and size's) tokens.",
+      "additionalProperties": false,
+      "properties": {
+        "hover": { "$ref": "#/$defs/tokenMap" },
+        "focus": { "$ref": "#/$defs/tokenMap" },
+        "pressed": { "$ref": "#/$defs/tokenMap" },
+        "disabled": { "$ref": "#/$defs/tokenMap" },
+        "selected": { "$ref": "#/$defs/tokenMap" },
+        "error": { "$ref": "#/$defs/tokenMap" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["part", "what"],
+      "additionalProperties": false,
+      "properties": {
+        "part": { "$ref": "#/$defs/id" },
+        "what": { "type": "string", "minLength": 1, "description": "What the part is, in a few words." },
+        "optional": { "type": "boolean" },
+        "slot": { "type": "boolean", "description": "Filled by the caller (an icon, a child widget)." }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "required": ["description", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "items": { "type": "string" }, "description": "component candidate ids (and any token evidence ids) this variant comes from." },
+        "derived": { "type": "boolean", "description": "Not seen in the evidence: added for completeness (a disabled state, a dark-ground variant) and flagged for review." },
+        "tokens": { "$ref": "#/$defs/tokenMap" },
+        "states": { "$ref": "#/$defs/stateMap" }
+      }
+    },
+    "size": {
+      "type": "object",
+      "required": ["tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "tokens": { "$ref": "#/$defs/tokenMap" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["type", "tier", "name", "status", "description", "evidence", "anatomy", "states", "foundation", "tokens", "variants", "defaults", "semantics"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "$ref": "#/$defs/id", "description": "The evidence component type (button, text-field...). Several specs may share a type only with distinct ids." },
+        "tier": { "enum": ["atom", "molecule"] },
+        "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$", "description": "Class suffix: FernhillButton has name Button." },
+        "status": { "enum": ["proposed", "accepted", "changes"], "description": "proposed until the component review; accepted or changes after it. Rejected specs move to gaps." },
+        "description": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Every component candidate id this spec was built from. A spec without evidence is a gap (D03)." },
+        "anatomy": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" } },
+        "states": {
+          "type": "array",
+          "description": "Interaction states the widget must support and show in its goldens. When several are active, their overrides apply in this order: a later state wins (list error after focus so an error border beats the focus border).",
+          "items": { "enum": ["hover", "focus", "pressed", "disabled", "selected", "error"] }
+        },
+        "foundation": {
+          "type": "object",
+          "description": "Which template foundation pieces draw the states, so tokens only list what differs.",
+          "required": ["stateLayer", "focus", "disabled"],
+          "additionalProperties": false,
+          "properties": {
+            "stateLayer": { "type": "string", "description": "none, or <part>.<property> whose color the hover/press/focus overlay uses (opacities come from semantic.state)." , "pattern": "^(none|[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*)$" },
+            "focus": { "enum": ["ring", "tokens", "none"], "description": "ring: the FocusRing; tokens: the focus state map draws it (e.g. a border); none: not focusable." },
+            "disabled": { "enum": ["dim", "tokens", "none"], "description": "dim: colors dimmed by semantic.state.disabled (D12); tokens: the disabled state map draws it; none: never disabled." },
+            "tapTarget": { "type": "boolean", "description": "Keep the platform minimum tap target around a smaller control." }
+          }
+        },
+        "tokens": { "$ref": "#/$defs/tokenMap", "description": "Shared by every variant and size." },
+        "variants": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "additionalProperties": { "$ref": "#/$defs/variant" },
+          "description": "Keyed by the Dart enum value name (camelCase). A component with one look has one variant, usually standard."
+        },
+        "sizes": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "additionalProperties": { "$ref": "#/$defs/size" }
+        },
+        "defaults": {
+          "type": "object",
+          "required": ["variant"],
+          "additionalProperties": false,
+          "properties": { "variant": { "type": "string" }, "size": { "type": "string" } }
+        },
+        "semantics": {
+          "type": "object",
+          "required": ["role"],
+          "additionalProperties": false,
+          "properties": {
+            "role": { "enum": ["button", "text-field", "checkbox", "radio", "switch", "link", "image", "header", "container", "dialog", "alert", "tab", "list-item", "none"] },
+            "label": { "type": "string", "description": "Where the accessible label comes from." },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "behavior": { "type": "array", "items": { "type": "string" }, "description": "API and behavior the widget must have, in plain sentences (disabled when onPressed is null...)." },
+        "rules": { "type": "array", "items": { "type": "string" }, "description": "Brand rules for this component, each citing a $extensions.rules key or evidence." },
+        "translations": { "type": "array", "items": { "type": "string" }, "description": "Web-to-app translations made (hover kept for pointer devices only, px to logical pixels...): each also a decision." },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "decision": { "enum": ["pending", "accept", "changes", "reject"] }, "note": { "type": "string" }, "at": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

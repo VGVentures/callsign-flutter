@@ -1,0 +1,251 @@
+{
+  "$schema": "../../../engine/schema/component.schema.json",
+  "$description": "Invalid on purpose: every planted problem must be reported (test/component-specs.test.mjs).",
+  "version": "0.1.0",
+  "brand": "fernhill",
+  "components": {
+    "button": {
+      "type": "button",
+      "tier": "atom",
+      "name": "Button",
+      "status": "accepted",
+      "description": "A label with optional leading and trailing icons that runs an action. Five emphasis variants and two sizes.",
+      "evidence": [],
+      "anatomy": [
+        {
+          "part": "container",
+          "what": "the filled or outlined box"
+        },
+        {
+          "part": "label",
+          "what": "the button text, one line, ellipsized"
+        },
+        {
+          "part": "leading-icon",
+          "what": "an icon before the label",
+          "optional": true,
+          "slot": true
+        },
+        {
+          "part": "trailing-icon",
+          "what": "an icon after the label",
+          "optional": true,
+          "slot": true
+        }
+      ],
+      "states": [
+        "hover",
+        "pressed"
+      ],
+      "foundation": {
+        "stateLayer": "label.foreground",
+        "focus": "ring",
+        "disabled": "dim"
+      },
+      "tokens": {
+        "container.radius": "{core.radius.md}",
+        "container.border-width": "{semantic.border-width.control}",
+        "container.gap": "{semantic.spacing.nowhere}",
+        "container.background": "#8F4516",
+        "container.padding": "{semantic.color.primary}",
+        "container.wobble": "{semantic.spacing.gap-sm}",
+        "halo.background": "{semantic.color.primary}",
+        "container.duration": "{semantic.motion.easing}"
+      },
+      "variants": {
+        "primary": {
+          "description": "Filled with the primary color: the one main action on a screen.",
+          "evidence": [
+            "component-7d39256d"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.primary}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-primary}"
+          },
+          "states": {
+            "selected": {
+              "container.background": "{semantic.color.secondary}"
+            }
+          }
+        },
+        "secondary": {
+          "description": "Filled with the secondary color.",
+          "evidence": [
+            "component-06465293"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.secondary}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-secondary}"
+          }
+        },
+        "outline": {
+          "description": "Transparent with an outline border and primary text.",
+          "evidence": [
+            "component-af30798d"
+          ],
+          "tokens": {
+            "container.background": "none",
+            "container.border-color": "{semantic.color.outline}",
+            "label.foreground": "{semantic.color.primary}"
+          }
+        },
+        "ghost": {
+          "description": "Text only, in the primary color.",
+          "evidence": [
+            "component-c57624a8"
+          ],
+          "tokens": {
+            "container.background": "none",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.primary}"
+          }
+        },
+        "destructive": {
+          "description": "Filled with the error color: deletes or cancels something.",
+          "derived": true,
+          "tokens": {
+            "container.background": "{semantic.color.error}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-error}"
+          }
+        }
+      },
+      "sizes": {
+        "small": {
+          "description": "Compact; keeps a 48 × 48 tap target around it.",
+          "tokens": {
+            "label.text-style": "{semantic.type.label.md}",
+            "container.padding-x": "{semantic.spacing.gap-md}",
+            "container.padding-y": "{semantic.spacing.inset-sm}"
+          }
+        },
+        "medium": {
+          "description": "The default size.",
+          "evidence": [
+            "component-06465293"
+          ],
+          "tokens": {
+            "label.text-style": "{semantic.type.label.lg}",
+            "container.padding-x": "{semantic.spacing.inset-md}",
+            "container.padding-y": "{semantic.spacing.gap-md}"
+          }
+        }
+      },
+      "defaults": {
+        "variant": "huge",
+        "size": "medium"
+      },
+      "semantics": {
+        "role": "button",
+        "label": "the label text",
+        "notes": [
+          "One semantics node for the whole button, tap-target padding included."
+        ]
+      },
+      "behavior": [
+        "Disabled when onPressed is null.",
+        "Icons take the label's foreground and are sized to the label's line.",
+        "expand fills the available width; otherwise the button hugs its content.",
+        "Takes an optional WidgetStatesController so goldens and the catalog can force hover, focus and pressed (D12)."
+      ],
+      "rules": [
+        "Evidence: the web buttons are pill-shaped (22px radius on a 44px button, component-7d39256d) and hover darkens the fill (#6E340F) instead of an overlay. The M1 reference uses semantic.radius.control and a state layer. Raise in the component review.",
+        "Evidence: the web outline variant is class btn-secondary (component-af30798d); the filled secondary comes from a moss action button (component-06465293)."
+      ],
+      "translations": [
+        "Hover is kept for pointer devices (web, desktop, tablets with a mouse); phones never show it."
+      ]
+    },
+    "Bad_Id": {
+      "type": "card",
+      "tier": "organism",
+      "name": "Card",
+      "status": "accepted",
+      "description": "A container for related content, optionally tappable.",
+      "evidence": [
+        "component-590c3bdc",
+        "component-7fb08120"
+      ],
+      "anatomy": [
+        {
+          "part": "container",
+          "what": "the surface with its corners, border or shadow"
+        },
+        {
+          "part": "content",
+          "what": "the caller's child",
+          "slot": true
+        }
+      ],
+      "states": [
+        "hover",
+        "focus",
+        "pressed"
+      ],
+      "foundation": {
+        "stateLayer": "content.foreground",
+        "focus": "ring",
+        "disabled": "none"
+      },
+      "tokens": {
+        "container.radius": "{semantic.radius.container}",
+        "container.padding": "{semantic.spacing.inset-md}",
+        "content.foreground": "{semantic.color.on-surface}"
+      },
+      "variants": {
+        "elevated": {
+          "description": "The surface color with the card shadow.",
+          "evidence": [
+            "component-590c3bdc"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.surface}",
+            "container.elevation": "{semantic.elevation.card}",
+            "container.border-color": "none"
+          }
+        },
+        "filled": {
+          "description": "The container color, flat.",
+          "derived": true,
+          "tokens": {
+            "container.background": "{semantic.color.surface-container}",
+            "container.elevation": "none",
+            "container.border-color": "none"
+          }
+        },
+        "outlined": {
+          "description": "The surface color with a muted outline.",
+          "evidence": [
+            "component-7fb08120"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.surface}",
+            "container.elevation": "none",
+            "container.border-color": "{semantic.color.outline-muted}",
+            "container.border-width": "{semantic.border-width.control}"
+          }
+        }
+      },
+      "defaults": {
+        "variant": "elevated"
+      },
+      "semantics": {
+        "role": "container",
+        "label": "semanticLabel, when tappable",
+        "notes": [
+          "A tappable card is a button for screen readers."
+        ]
+      },
+      "behavior": [
+        "States show only when onTap is set; a card without onTap is not focusable.",
+        "Sets the default text color of its content to content.foreground."
+      ],
+      "rules": [
+        "Evidence: the elevated web card's hover raises its shadow (component-590c3bdc); the M1 reference uses a state layer instead. Its padding is 20px, between inset-md (16) and spacing 5 (24)."
+      ]
+    }
+  },
+  "gaps": []
+}

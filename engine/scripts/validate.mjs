@@ -1,10 +1,10 @@
 // Validate this generated repo's inputs against the schemas in schema/: brand.config.json, tokens/tokens.json,
-// and (when present) research/evidence.json. Exit 1 on any error.
+// and (when present) research/evidence.json and components/components.json. Exit 1 on any error.
 // Usage: node scripts/validate.mjs [--root <repo>]
 import { readFile, access } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, checkConfig, checkTokens, checkEvidence } from './lib/schema.mjs';
+import { validate, checkConfig, checkTokens, checkEvidence, checkComponents } from './lib/schema.mjs';
 import { loadRedirects, resolveId } from './lib/evidence.mjs';
 
 const a = process.argv.slice(2);
@@ -15,6 +15,7 @@ const targets = [
   ['brand.config.json', 'brand.config.schema.json', true, checkConfig],
   ['tokens/tokens.json', 'tokens.schema.json', true, checkTokens],
   ['research/evidence.json', 'evidence.schema.json', false, checkEvidence],
+  ['components/components.json', 'component.schema.json', false, null],
 ];
 let bad = 0;
 for (const [file, schemaFile, required, extra] of targets) {
@@ -27,6 +28,13 @@ for (const [file, schemaFile, required, extra] of targets) {
   if (file === 'tokens/tokens.json' && !errs.length && (await exists(join(ROOT, 'brand.config.json')))) {
     const id = (await json(join(ROOT, 'brand.config.json'))).brands[0].id;
     if (data.$extensions.forge.brand !== id) errs.push(`$extensions.forge.brand: "${data.$extensions.forge.brand}" is not the brand in brand.config.json ("${id}")`);
+  }
+  // Component specs: token refs resolve in tokens.json (errors); evidence citations resolve (warnings, as for tokens).
+  if (file === 'components/components.json' && !errs.length && (await exists(join(ROOT, 'tokens/tokens.json')))) {
+    const evPath = join(ROOT, 'research/evidence.json');
+    const { errors, warnings } = checkComponents(data, await json(join(ROOT, 'tokens/tokens.json')), { evidence: (await exists(evPath)) ? await json(evPath) : null, redirects: await loadRedirects(ROOT) });
+    errs.push(...errors);
+    if (warnings.length) { console.log(`warn ${file}: ${warnings.length} evidence citation(s) do not resolve`); warnings.slice(0, 10).forEach((w) => console.log('  ' + w)); }
   }
   if (errs.length) { bad++; console.log(`FAIL ${file}`); errs.forEach((e) => console.log('  ' + e)); } else console.log(`ok   ${file}`);
 }

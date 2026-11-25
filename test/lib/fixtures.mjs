@@ -1,5 +1,6 @@
 // Fixture discovery shared by the scaffold test and scripts/test.mjs. A fixture is fixtures/<name>/ with a
-// brand.config.json and a tokens.json, plus expected/ when the brand has a hand-built reference repo.
+// brand.config.json and a tokens.json, plus components.json (specs) and expected/ (a hand-built reference repo) when
+// the brand has them.
 import { readdir, access } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,8 @@ export async function fixtures() {
     if (!e.isDirectory() || !(await exists(join(dir, 'brand.config.json')))) continue;
     const tokens = join(dir, 'tokens.json');
     const expected = (await exists(join(dir, 'expected/pubspec.yaml'))) ? join(dir, 'expected') : null;
-    out.push({ name: e.name, config: join(dir, 'brand.config.json'), tokens, expected, out: join(ROOT, 'out/test', e.name) });
+    const components = (await exists(join(dir, 'components.json'))) ? join(dir, 'components.json') : undefined;
+    out.push({ name: e.name, config: join(dir, 'brand.config.json'), tokens, components, expected, out: join(ROOT, 'out/test', e.name) });
   }
   return out;
 }

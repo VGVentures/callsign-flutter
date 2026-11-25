@@ -1,0 +1,494 @@
+{
+  "$schema": "../../engine/schema/component.schema.json",
+  "$description": "Synthetic fixture: Fernhill Coffee (fictional). Specs for the three M1 reference components (fixtures/fernhill/expected), citing component evidence from test/challenge-site (fixtures/fernhill/evidence.json). M5's gate rebuilds the reference widgets from these specs, so they describe the reference exactly; where the web evidence differs, the spec's rules say so.",
+  "version": "0.1.0",
+  "brand": "fernhill",
+  "components": {
+    "button": {
+      "type": "button",
+      "tier": "atom",
+      "name": "Button",
+      "status": "accepted",
+      "description": "A label with optional leading and trailing icons that runs an action. Five emphasis variants and two sizes.",
+      "evidence": [
+        "component-7d39256d",
+        "component-06465293",
+        "component-af30798d",
+        "component-c57624a8"
+      ],
+      "anatomy": [
+        {
+          "part": "container",
+          "what": "the filled or outlined box"
+        },
+        {
+          "part": "label",
+          "what": "the button text, one line, ellipsized"
+        },
+        {
+          "part": "leading-icon",
+          "what": "an icon before the label",
+          "optional": true,
+          "slot": true
+        },
+        {
+          "part": "trailing-icon",
+          "what": "an icon after the label",
+          "optional": true,
+          "slot": true
+        }
+      ],
+      "states": [
+        "hover",
+        "focus",
+        "pressed",
+        "disabled"
+      ],
+      "foundation": {
+        "stateLayer": "label.foreground",
+        "focus": "ring",
+        "disabled": "dim",
+        "tapTarget": true
+      },
+      "tokens": {
+        "container.radius": "{semantic.radius.control}",
+        "container.border-width": "{semantic.border-width.control}",
+        "container.gap": "{semantic.spacing.gap-sm}"
+      },
+      "variants": {
+        "primary": {
+          "description": "Filled with the primary color: the one main action on a screen.",
+          "evidence": [
+            "component-7d39256d"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.primary}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-primary}"
+          }
+        },
+        "secondary": {
+          "description": "Filled with the secondary color.",
+          "evidence": [
+            "component-06465293"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.secondary}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-secondary}"
+          }
+        },
+        "outline": {
+          "description": "Transparent with an outline border and primary text.",
+          "evidence": [
+            "component-af30798d"
+          ],
+          "tokens": {
+            "container.background": "none",
+            "container.border-color": "{semantic.color.outline}",
+            "label.foreground": "{semantic.color.primary}"
+          }
+        },
+        "ghost": {
+          "description": "Text only, in the primary color.",
+          "evidence": [
+            "component-c57624a8"
+          ],
+          "tokens": {
+            "container.background": "none",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.primary}"
+          }
+        },
+        "destructive": {
+          "description": "Filled with the error color: deletes or cancels something.",
+          "derived": true,
+          "tokens": {
+            "container.background": "{semantic.color.error}",
+            "container.border-color": "none",
+            "label.foreground": "{semantic.color.on-error}"
+          }
+        }
+      },
+      "sizes": {
+        "small": {
+          "description": "Compact; keeps a 48 × 48 tap target around it.",
+          "tokens": {
+            "label.text-style": "{semantic.type.label.md}",
+            "container.padding-x": "{semantic.spacing.gap-md}",
+            "container.padding-y": "{semantic.spacing.inset-sm}"
+          }
+        },
+        "medium": {
+          "description": "The default size.",
+          "evidence": [
+            "component-06465293"
+          ],
+          "tokens": {
+            "label.text-style": "{semantic.type.label.lg}",
+            "container.padding-x": "{semantic.spacing.inset-md}",
+            "container.padding-y": "{semantic.spacing.gap-md}"
+          }
+        }
+      },
+      "defaults": {
+        "variant": "primary",
+        "size": "medium"
+      },
+      "semantics": {
+        "role": "button",
+        "label": "the label text",
+        "notes": [
+          "One semantics node for the whole button, tap-target padding included."
+        ]
+      },
+      "behavior": [
+        "Disabled when onPressed is null.",
+        "Icons take the label's foreground and are sized to the label's line.",
+        "expand fills the available width; otherwise the button hugs its content.",
+        "Takes an optional WidgetStatesController so goldens and the catalog can force hover, focus and pressed (D12)."
+      ],
+      "rules": [
+        "Evidence: the web buttons are pill-shaped (22px radius on a 44px button, component-7d39256d) and hover darkens the fill (#6E340F) instead of an overlay. The M1 reference uses semantic.radius.control and a state layer. Raise in the component review.",
+        "Evidence: the web outline variant is class btn-secondary (component-af30798d); the filled secondary comes from a moss action button (component-06465293).",
+        "Evidence: a link drawn as a button (component-3ebef7fa, a.order-link) is not specified: it has no focus style of its own (browser default only). A vendor review widget button (component-49ca2a10) is noise."
+      ],
+      "translations": [
+        "Hover is kept for pointer devices (web, desktop, tablets with a mouse); phones never show it."
+      ]
+    },
+    "text-field": {
+      "type": "text-field",
+      "tier": "atom",
+      "name": "TextField",
+      "status": "accepted",
+      "description": "A label, the input box, and a helper or error line under it.",
+      "evidence": [
+        "component-8fdbf32b"
+      ],
+      "anatomy": [
+        {
+          "part": "container",
+          "what": "the column holding label, field and message"
+        },
+        {
+          "part": "label",
+          "what": "the field label above the box, also read by screen readers",
+          "optional": true
+        },
+        {
+          "part": "field",
+          "what": "the bordered input box"
+        },
+        {
+          "part": "input",
+          "what": "the editable text"
+        },
+        {
+          "part": "placeholder",
+          "what": "hint text shown while the input is empty",
+          "optional": true
+        },
+        {
+          "part": "prefix",
+          "what": "a widget before the text, such as an icon",
+          "optional": true,
+          "slot": true
+        },
+        {
+          "part": "suffix",
+          "what": "a widget after the text, such as a clear button",
+          "optional": true,
+          "slot": true
+        },
+        {
+          "part": "message",
+          "what": "helper text, or the error when there is one",
+          "optional": true
+        }
+      ],
+      "states": [
+        "hover",
+        "focus",
+        "error",
+        "disabled"
+      ],
+      "foundation": {
+        "stateLayer": "input.foreground",
+        "focus": "tokens",
+        "disabled": "dim"
+      },
+      "tokens": {
+        "container.gap": "{semantic.spacing.gap-sm}",
+        "label.text-style": "{semantic.type.label.md}",
+        "label.foreground": "{semantic.color.on-surface}",
+        "field.background": "{semantic.color.surface}",
+        "field.border-color": "{semantic.color.outline}",
+        "field.border-width": "{semantic.border-width.control}",
+        "field.radius": "{semantic.radius.control}",
+        "field.padding-x": "{semantic.spacing.inset-md}",
+        "field.padding-y": "{semantic.spacing.gap-md}",
+        "field.gap": "{semantic.spacing.gap-sm}",
+        "input.text-style": "{semantic.type.body.md}",
+        "input.foreground": "{semantic.color.on-surface}",
+        "input.cursor-color": "{semantic.color.primary}",
+        "input.selection-color": "{semantic.color.primary}",
+        "placeholder.foreground": "{semantic.color.on-surface-muted}",
+        "prefix.icon-color": "{semantic.color.on-surface-muted}",
+        "suffix.icon-color": "{semantic.color.on-surface-muted}",
+        "message.text-style": "{semantic.type.body.sm}",
+        "message.foreground": "{semantic.color.on-surface-muted}",
+        "placeholder.text-style": "{semantic.type.body.md}"
+      },
+      "variants": {
+        "standard": {
+          "description": "The one look.",
+          "evidence": [
+            "component-8fdbf32b"
+          ],
+          "tokens": {},
+          "states": {
+            "focus": {
+              "field.border-color": "{semantic.color.primary}",
+              "field.border-width": "{semantic.border-width.focus-ring}"
+            },
+            "error": {
+              "field.border-color": "{semantic.color.error}",
+              "field.border-width": "{semantic.border-width.focus-ring}",
+              "label.foreground": "{semantic.color.error}",
+              "message.foreground": "{semantic.color.error}"
+            }
+          }
+        }
+      },
+      "defaults": {
+        "variant": "standard"
+      },
+      "semantics": {
+        "role": "text-field",
+        "label": "the label",
+        "notes": [
+          "The placeholder is the semantics hint.",
+          "The error line is a live region."
+        ]
+      },
+      "behavior": [
+        "API: controller, focusNode, label, placeholder, helperText, errorText, enabled (default true), readOnly, obscureText, autofocus, keyboardType, textInputAction, textCapitalization, autofillHints, maxLines (default 1; 1 when obscureText), minLines, maxLength, onChanged, onSubmitted, onEditingComplete, prefix, suffix, statesController.",
+        "Built on EditableText with the brand text selection controls and context menu (foundation). The background cursor color is placeholder.foreground.",
+        "field.padding-x and field.padding-y are the padding inside the thickest border (border-width.focus-ring). At rest, with the thinner field.border-width, add the difference (focus-ring minus control) to both, so the text never moves when the border thickens.",
+        "A non-null errorText puts the field in its error state and replaces the helper text. When focus and error are both active, error wins: states apply in the order listed in states.",
+        "Disabled dims every text, icon and border color (label, input, placeholder, message, prefix and suffix icons, field border) by semantic.state.disabled; the field background and the state-layer color are not dimmed. Disabled also makes the input read-only and turns off selection.",
+        "The selection highlight is input.selection-color at semantic.state.selection.",
+        "Focus is shown by the border, not the state layer: the state layer gets every state except focus.",
+        "Prefix and suffix icons are sized to the input line (iconSizeFor the input text style), with field.gap between them and the text."
+      ],
+      "rules": [
+        "Evidence: the web field's focus border is the focus-ring color with a 3px focus-ring glow (component-8fdbf32b), and hover darkens the border. The M1 reference uses a primary border at border-width.focus-ring and a state layer. Raise in the component review."
+      ]
+    },
+    "card": {
+      "type": "card",
+      "tier": "molecule",
+      "name": "Card",
+      "status": "accepted",
+      "description": "A container for related content, optionally tappable.",
+      "evidence": [
+        "component-590c3bdc",
+        "component-7fb08120"
+      ],
+      "anatomy": [
+        {
+          "part": "container",
+          "what": "the surface with its corners, border or shadow"
+        },
+        {
+          "part": "content",
+          "what": "the caller's child",
+          "slot": true
+        }
+      ],
+      "states": [
+        "hover",
+        "focus",
+        "pressed"
+      ],
+      "foundation": {
+        "stateLayer": "content.foreground",
+        "focus": "ring",
+        "disabled": "none"
+      },
+      "tokens": {
+        "container.radius": "{semantic.radius.container}",
+        "container.padding": "{semantic.spacing.inset-md}",
+        "content.foreground": "{semantic.color.on-surface}"
+      },
+      "variants": {
+        "elevated": {
+          "description": "The surface color with the card shadow.",
+          "evidence": [
+            "component-590c3bdc"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.surface}",
+            "container.elevation": "{semantic.elevation.card}",
+            "container.border-color": "none"
+          }
+        },
+        "filled": {
+          "description": "The container color, flat.",
+          "derived": true,
+          "tokens": {
+            "container.background": "{semantic.color.surface-container}",
+            "container.elevation": "none",
+            "container.border-color": "none"
+          }
+        },
+        "outlined": {
+          "description": "The surface color with a muted outline.",
+          "evidence": [
+            "component-7fb08120"
+          ],
+          "tokens": {
+            "container.background": "{semantic.color.surface}",
+            "container.elevation": "none",
+            "container.border-color": "{semantic.color.outline-muted}",
+            "container.border-width": "{semantic.border-width.control}"
+          }
+        }
+      },
+      "defaults": {
+        "variant": "elevated"
+      },
+      "semantics": {
+        "role": "container",
+        "label": "semanticLabel, when tappable",
+        "notes": [
+          "A tappable card is a button for screen readers."
+        ]
+      },
+      "behavior": [
+        "States show only when onTap is set; a card without onTap is not focusable.",
+        "Sets the default text color of its content to content.foreground."
+      ],
+      "rules": [
+        "Evidence: the elevated web card's hover raises its shadow (component-590c3bdc); the M1 reference uses a state layer instead. Its padding is 20px, between inset-md (16) and spacing 5 (24)."
+      ]
+    }
+  },
+  "gaps": [
+    {
+      "type": "checkbox",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-d5d0f102"
+      ]
+    },
+    {
+      "type": "radio",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-0a943a06"
+      ]
+    },
+    {
+      "type": "switch",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-3526d7f2"
+      ]
+    },
+    {
+      "type": "chip",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-d0191fb7"
+      ]
+    },
+    {
+      "type": "badge",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-f8db94ae"
+      ]
+    },
+    {
+      "type": "avatar",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-9f34d013"
+      ]
+    },
+    {
+      "type": "divider",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-4f565968"
+      ]
+    },
+    {
+      "type": "list-tile",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-1c8ba1b0"
+      ]
+    },
+    {
+      "type": "app-bar",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-f8a8f072"
+      ]
+    },
+    {
+      "type": "bottom-nav",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-ab077e7f"
+      ]
+    },
+    {
+      "type": "dialog",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-c46cd12c"
+      ]
+    },
+    {
+      "type": "toast",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-f423d50e"
+      ]
+    },
+    {
+      "type": "search-field",
+      "why": "Not specified in this fixture: the M1 reference builds button, text field and card only.",
+      "evidence": [
+        "component-79558a8f"
+      ]
+    },
+    {
+      "type": "sheet",
+      "why": "No bottom sheet on any page of the source."
+    },
+    {
+      "type": "icon",
+      "why": "No icon files in the evidence: brand.config.json asks for the brand's own icon set, and none was collected."
+    },
+    {
+      "type": "tabs",
+      "why": "Not in the v1 core set (D03); seen on the source.",
+      "evidence": [
+        "component-058448e4",
+        "component-dcfbf244"
+      ]
+    },
+    {
+      "type": "nav-item",
+      "why": "Part of a bottom nav, which is a gap in this fixture.",
+      "evidence": [
+        "component-6bf25337"
+      ]
+    }
+  ]
+}

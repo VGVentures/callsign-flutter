@@ -85,7 +85,7 @@ Work output-first: **hand-build the target Flutter repo for one fictional fixtur
 | M2 | Engine template plus scaffold. Extract M1 into `engine/flutter/` (template files with `{{brand}}` placeholders, rendered by `scaffold.mjs`, no `very_good create`, D14) and add the Dart token emitter | Scaffolding each fixture gives a repo where `flutter analyze && flutter test` pass |
 | M3 | Research port plus the component collector (`collect/components.mjs`, forced states, crops) and a Figma component-set reference | The collect test against `test/challenge-site` finds button/input/card candidates with their states |
 | M4 | Synthesis port plus app roles, then the component spec schema, `flutter-components` skill and component review Artifact | The synthesize suite passes, and fixture specs validate and contain only token refs |
-| M5 | `flutter-author`: one reference per core component (anatomy, required states, semantics, golden matrix), the `component-builder` agent and DESIGN.md generation | Agents rebuild M1's components from specs and the goldens match |
+| M5 | `flutter-author`: one reference per core component (anatomy, required states, semantics, golden matrix), the `component-builder` agent, DESIGN.md generation, and the `commands/callsign-flutter.md` orchestrator | Agents rebuild M1's components from specs and the goldens match |
 | M6 | Verification: verifier agent, drift and no-Material checks, a11y guideline tests, the visual review Artifact, CI workflow and trigger/output evals (`claude plugin eval`) | Whole-build verifier PASS |
 | M7 | A live run on a real site plus Figma file, a retro, and fixes back into the skills | The requester signs off on the review docs |
 

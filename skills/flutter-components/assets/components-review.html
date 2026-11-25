@@ -1,0 +1,634 @@
+<meta charset="utf-8">
+<title>Component review</title>
+<!--
+  callsign-flutter component review. Published by skills/flutter-components as a claude.ai Artifact with the db, user
+  and assets capabilities, and seeded from engine/scripts/components/review.mjs: meta/run, components/<id>, gaps/<id>.
+  The reviewer writes, per component: decision (pending | accept | changes | reject), note, and edits, the whole
+  object { "<scope>|<key>": "<ref or none>" } (a reset writes the row's proposed ref back, because update() merges
+  nested objects); per gap: note and request. apply-review.mjs reads exactly these fields back.
+  The page's own chrome is neutral (system fonts, grays, one blue accent, light and dark). Swatches, previews and
+  crops are the reviewed brand's own: data. Everything read from the db is untrusted: strings are escaped, style
+  values are rebuilt from hex colors, numbers and sanitized font names only, and images load only from https:,
+  /_blob/ or plain relative paths.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, monospace;
+  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef1; --text: #1a1d21; --text-2: #59626d;
+  --border: #d6dbe1; --border-strong: #a4adb8;
+  --accent: #2563eb; --accent-hover: #1e4fd0; --on-accent: #ffffff; --accent-soft: #e4ecfd; --accent-text: #1d4ed8;
+  --ok: #1b7438; --ok-soft: #e0f2e5; --warn: #855000; --warn-soft: #fcefd6; --bad: #b42318; --bad-soft: #fde6e3;
+  --focus: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111316; --surface: #1a1d21; --surface-2: #24282e; --text: #e7e9ec; --text-2: #a2aab4;
+    --border: #343a42; --border-strong: #5a626c;
+    --accent: #5b8def; --accent-hover: #7ba4f3; --on-accent: #0b1220; --accent-soft: #1b2944; --accent-text: #93b6f8;
+    --ok: #63cf8a; --ok-soft: #16301f; --warn: #f0b552; --warn-soft: #382a10; --bad: #f47d71; --bad-soft: #3b1916;
+    --focus: #7ba4f3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111316; --surface: #1a1d21; --surface-2: #24282e; --text: #e7e9ec; --text-2: #a2aab4;
+  --border: #343a42; --border-strong: #5a626c;
+  --accent: #5b8def; --accent-hover: #7ba4f3; --on-accent: #0b1220; --accent-soft: #1b2944; --accent-text: #93b6f8;
+  --ok: #63cf8a; --ok-soft: #16301f; --warn: #f0b552; --warn-soft: #382a10; --bad: #f47d71; --bad-soft: #3b1916;
+  --focus: #7ba4f3;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 16px; top: 8px; z-index: 10; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.page-head { padding-block: 24px 12px; }
+.page-head h1 { margin: 4px 0 8px; font-size: 26px; line-height: 1.2; font-weight: 650; }
+.page-head .sub { margin: 0 0 12px; color: var(--text-2); max-width: 78ch; }
+.page-head .counts { margin: 0; }
+.caption { font-size: 13px; line-height: 1.4; }
+.footnote { font-size: 12px; line-height: 1.4; }
+.text-2 { color: var(--text-2); }
+.mono { font-family: var(--mono); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 18px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+.badge--success { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.badge--warning { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge--danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.badge--info { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.glyph { width: 16px; height: 16px; flex: none; }
+.glyph.approve, .glyph.accept { color: var(--ok); }
+.glyph.changes { color: var(--warn); }
+.glyph.reject { color: var(--bad); }
+.tabbar { position: sticky; top: 0; z-index: 2; background: var(--bg); overflow-x: auto; border-bottom: 1px solid var(--border); margin-inline: -16px; padding-inline: 16px; scrollbar-width: thin; }
+.tabs { display: flex; gap: 2px; width: max-content; min-width: 100%; }
+.tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.notice { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 6px; background: var(--accent-soft); color: var(--text); }
+.notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent-text); }
+.notice--warning { background: var(--warn-soft); }
+.notice--warning svg { color: var(--warn); }
+.notice p { margin: 0; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button--outlined { background: transparent; color: var(--accent-text); border-color: var(--border-strong); }
+.button--outlined:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.button--ghost { background: transparent; color: var(--accent-text); border-color: transparent; }
+.button--ghost:hover { background: var(--surface-2); border-color: transparent; }
+.input, .textarea, .select { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.textarea { min-height: 84px; resize: vertical; }
+.field { display: grid; gap: 4px; }
+.field__label { font-size: 14px; font-weight: 600; }
+
+/* ---------- This page ---------- */
+.page-body { padding-bottom: 48px; }
+.head-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; align-items: center; gap: 8px; }
+.seg-buttons { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.seg-buttons button { min-height: 36px; padding: 4px 14px; border: 0; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.seg-buttons button + button { border-left: 1px solid var(--border-strong); }
+.seg-buttons button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.glyph.pending { color: var(--text-2); }
+.tab .count { font-size: 12px; color: var(--text-2); }
+
+section.panel { margin-top: 20px; padding: 24px; }
+.comp-head { display: grid; gap: 8px; }
+.comp-head h2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 22px; line-height: 1.3; }
+.comp-head .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.comp-head p { margin: 0; max-width: 80ch; }
+code, .code { font-family: var(--mono); font-size: 0.92em; overflow-wrap: anywhere; }
+.rules { margin-top: 16px; }
+.rules strong { display: block; }
+.rules ul { margin: 6px 0 0; padding-left: 1.1em; }
+.rules li + li { margin-top: 4px; }
+.cols { display: grid; gap: 28px; margin-top: 24px; }
+@media (min-width: 1100px) { .cols { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.cols > div { min-width: 0; }
+h3.h { margin: 0 0 12px; font-size: 18px; line-height: 1.3; }
+h4.h { margin: 22px 0 8px; font-size: 14px; line-height: 1.3; }
+h4.h:first-child { margin-top: 0; }
+.lead { margin: 0 0 12px; }
+
+.ev { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.ev + .ev { margin-top: 12px; }
+.ev-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ev-head strong { overflow-wrap: anywhere; }
+.ev .where { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+.crops { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+figure { margin: 0; min-width: 0; }
+.crop img { display: block; max-width: 100%; height: auto; max-height: 140px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; }
+.crop-missing { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 4px; color: var(--text-2); font-size: 12px; text-align: center; }
+figcaption { display: grid; gap: 4px; margin-top: 6px; font-size: 12px; }
+figcaption .st { font-weight: 600; font-size: 13px; }
+.kv { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.kv li { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.chip { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--border-strong); border-radius: 2px; flex: none; }
+.ev .lists { display: grid; gap: 2px; }
+.ev .lists p { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow-wrap: anywhere; }
+.tbl th { font-size: 12px; color: var(--text-2); font-weight: 600; }
+.tbl col.c1 { width: 30%; } .tbl col.c2 { width: 40%; } .tbl col.c3 { width: 30%; }
+.tbl tr.edited td { background: var(--accent-soft); }
+.tbl .prop { font-family: var(--mono); font-size: 13px; }
+.tbl .select { min-height: 32px; padding: 4px 6px; font-family: var(--mono); font-size: 13px; }
+.tbl .reset { margin-top: 4px; }
+.val { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; min-width: 0; }
+.val .chip { width: 18px; height: 18px; }
+.val .shadowbox { width: 28px; height: 20px; background: var(--surface); border-radius: 3px; flex: none; }
+.val .typ { font-family: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.anat { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.anat li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+dl.found { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+dl.found dt { font-weight: 600; }
+dl.found dd { margin: 0; overflow-wrap: anywhere; }
+ul.plain { margin: 0; padding-left: 1.1em; }
+ul.plain li + li { margin-top: 4px; }
+.vlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+
+.preview { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 20px; }
+.vrow + .vrow { margin-top: 16px; }
+.vrow h4 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cells.wide { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.cell figcaption { text-align: center; }
+.mock-stage { display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 16px 12px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.mock { position: relative; display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-width: 0; }
+.mock.block { display: flex; width: 100%; justify-content: flex-start; }
+.mock .layer { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.mock .txt { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mock-col { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.mock-col .txt { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cardtxt { display: grid; gap: 4px; position: relative; min-width: 0; text-align: left; }
+
+.decide-wrap { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; display: grid; gap: 12px; }
+.decide { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.decide .button .glyph { display: none; }
+.decide .button[aria-pressed="true"] .glyph { display: block; }
+.decide .button--outlined[aria-pressed="true"] { background: var(--warn-soft); color: var(--text); border-color: var(--warn); }
+.button--danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+.button--danger:hover { background: var(--bad-soft); border-color: var(--bad); }
+.decide .button--danger[aria-pressed="true"] { background: var(--bad-soft); color: var(--bad); }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px; border-radius: 6px; background: var(--bad-soft); }
+.confirm p { margin: 0; flex: 1 1 260px; }
+.saving { color: var(--text-2); }
+.after { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+.gap { padding: 16px; display: grid; gap: 10px; }
+.gap + .gap { margin-top: 12px; }
+.gap h3 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gap p { margin: 0; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 40px; font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+#panel > .notice { margin-top: 20px; }
+.readonly-note { margin-top: 12px; }
+@media (max-width: 640px) {
+  section.panel { padding: 16px 12px; }
+  .decide .button { flex: 1 1 100%; }
+  .page-head h1 { font-size: 22px; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl colgroup, .tbl thead { display: none; }
+  .tbl tr { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .tbl td { border: 0; padding: 2px 4px; }
+  .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cells.wide { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .decide .button[aria-pressed="true"], .seg-buttons button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+  .tab[aria-selected="true"] { border-bottom-color: Highlight; }
+}
+</style>
+
+<a class="skip-link" href="#panel">Skip to the review</a>
+<div class="wrap">
+  <header class="page-head">
+    <p class="eyebrow" id="brand">Design system</p>
+    <h1 id="title">Component review</h1>
+    <p class="sub" id="sub">One tab per proposed component: what the research saw, the proposed spec and a preview drawn from the tokens. Accept it, ask for changes, or reject it.</p>
+    <div class="head-row"><p class="counts" style="margin:0"><span class="badge" id="counts">Loading…</span></p><div id="themes"></div></div>
+  </header>
+  <main class="page-body">
+    <div class="tabbar"><div class="tabs" id="nav" role="tablist" aria-label="Components"></div></div>
+    <div id="panel"><div class="notice" role="status"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p>Loading the component review…</p></div></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const panel = $('#panel');
+  const GAPS = '__gaps';
+  let meta = {}, comps = [], gaps = [], db = null, dirty = false, theme = 'light', active = null, confirmReject = null, readOnly = false, loaded = false;
+  try { active = decodeURIComponent(location.hash.replace(/^#c-/, '')) || null; } catch { active = null; }
+  const saving = new Set(), queues = {};
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const titleCase = (s) => String(s ?? '').replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+
+  // ---- Safe style values. Only hex colors, numbers (px appended here) and sanitized font names reach a style attribute.
+  const NUM = /^-?\d+(\.\d+)?$/;
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? String(v) : NUM.test(String(v ?? '').trim()) ? String(Number(String(v).trim())) : null);
+  const hex = (v) => { const s = String(v ?? '').trim(); return /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s) ? s : null; };
+  const px = (v) => { const n = num(v); return n != null ? n + 'px' : null; };
+  const fontName = (v) => { const n = String(v ?? '').split(',')[0].replace(/["'\\]/g, '').replace(/[^A-Za-z0-9 _.-]/g, '').trim().slice(0, 64); return n || null; };
+  const fontStack = (v) => { const n = fontName(v); return n ? `'${n}', system-ui, sans-serif` : null; };
+  const inRange = (v, lo, hi) => { const n = num(v); return n != null && +n >= lo && +n <= hi ? n : null; };
+  const shadowOf = (v) => {
+    const arr = Array.isArray(v) ? v : v && typeof v === 'object' ? [v] : [];
+    const parts = arr.map((s) => { const x = num(s?.x), y = num(s?.y), b = num(s?.blur), sp = num(s?.spread ?? 0), c = hex(s?.color); return x != null && y != null && b != null && sp != null && c ? `${x}px ${y}px ${b}px ${sp}px ${c}` : null; });
+    return parts.length && parts.every(Boolean) ? parts.join(', ') : null;
+  };
+  // A type role object { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing? } as style declarations.
+  const typeDecl = (t, cap) => {
+    if (!t || typeof t !== 'object') return '';
+    const out = [];
+    const fam = fontStack(t.fontFamily); if (fam) out.push(`font-family:${fam}`);
+    const size = px(t.fontSize); if (size) out.push(`font-size:${cap ? `min(${size}, ${cap})` : size}`);
+    const w = inRange(t.fontWeight, 100, 900); if (w) out.push(`font-weight:${w}`);
+    const lh = inRange(t.lineHeight, 0, 10); if (lh) out.push(`line-height:${lh}`);
+    const ls = px(t.letterSpacing); if (ls) out.push(`letter-spacing:${ls}`);
+    return out.join(';');
+  };
+  const style = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}:${v}`).join(';');
+  const safeUrl = (u) => { const s = String(u ?? '').trim(); if (/^https:\/\/[^\s"'<>()\\]+$/i.test(s) || /^\/_blob\/[A-Za-z0-9._-]+$/.test(s)) return s; if (/^[0-9a-f]{32}$/.test(s)) return '/_blob/' + s; return /^(?!\/)(?![a-z][a-z0-9+.-]*:)(?!.*\.\.)[A-Za-z0-9._~\/-]+$/i.test(s) ? s : null; };
+
+  // ---- Brand fonts for previews (meta.fonts): Google Fonts by link, or font files uploaded as assets.
+  const fonts = new Set();
+  function loadFonts(fl) {
+    for (const f of Array.isArray(fl) ? fl : []) {
+      const family = fontName(f?.family);
+      if (!family || fonts.has(family)) continue;
+      fonts.add(family);
+      const weights = (Array.isArray(f.weights) ? f.weights : []).map(Number).filter((w) => w >= 100 && w <= 900).sort((a, b) => a - b);
+      if (f.source === 'google') {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(family).replace(/%20/g, '+') + (weights.length ? ':wght@' + weights.join(';') : '') + '&display=swap';
+        document.head.appendChild(l);
+      } else if (f.source === 'files') {
+        for (const file of Array.isArray(f.files) ? f.files : []) {
+          const url = safeUrl(file?.url);
+          if (!url) continue;
+          try { const face = new FontFace(family, `url("${url}")`, { weight: String(inRange(file.weight, 100, 900) ?? 400), style: file.style === 'italic' ? 'italic' : 'normal' }); document.fonts.add(face); face.load().catch(() => {}); } catch { /* fallback face shows */ }
+        }
+      }
+    }
+  }
+
+  const GLYPH = {
+    accept: '<svg class="glyph accept" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.2l2.7 2.7 5.7-5.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    changes: '<svg class="glyph changes" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 5.5v5.5M10 14v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    reject: '<svg class="glyph reject" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    pending: '<svg class="glyph pending" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.3"/></svg>',
+  };
+  const CHECK = '<svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const WARN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const notice = (html, kind) => `<div class="notice${kind === 'warning' ? ' notice--warning' : ''}" role="status">${kind === 'warning' ? WARN : INFO}<div>${html}</div></div>`;
+  const STATUS = { pending: 'Not reviewed', accept: 'Accepted', changes: 'Changes requested', reject: 'Rejected' };
+  const decisionOf = (c) => (STATUS[c.decision] ? c.decision : 'pending');
+  const DIS = () => (readOnly ? ' disabled' : '');
+
+  // ---- Tokens: meta.tokens maps every {semantic.…} ref to { group, light, dark? }.
+  const tokens = () => (meta.tokens && typeof meta.tokens === 'object' ? meta.tokens : {});
+  const val = (ref) => { if (!ref || ref === 'none') return null; const t = tokens()[ref]; if (!t) return null; return t[theme] ?? t.light ?? null; };
+  const groupOf = (prop) => (meta.properties && typeof meta.properties === 'object' ? meta.properties[prop] : null);
+  const edits = (c) => (c.edits && typeof c.edits === 'object' && !Array.isArray(c.edits) ? c.edits : {});
+  const rowKey = (r) => `${r.scope}|${r.key}`;
+  const refOf = (c, r) => { const e = edits(c)[rowKey(r)]; return typeof e === 'string' && e ? e : r.ref; };
+  const isEditedRow = (c, r) => { const e = edits(c)[rowKey(r)]; return typeof e === 'string' && e !== '' && e !== r.ref; };
+  const rowsOf = (c) => (Array.isArray(c.rows) ? c.rows.filter((r) => r && typeof r.scope === 'string' && typeof r.key === 'string') : []);
+  const scopeLabel = (scope) => {
+    let m;
+    if (scope === 'tokens') return 'Base';
+    if ((m = /^variants\.([^.]+)\.tokens$/.exec(scope))) return `Variant ${m[1]}`;
+    if ((m = /^variants\.([^.]+)\.states\.([^.]+)$/.exec(scope))) return `Variant ${m[1]} · ${m[2]}`;
+    if ((m = /^sizes\.([^.]+)\.tokens$/.exec(scope))) return `Size ${m[1]}`;
+    return scope;
+  };
+  const shortRef = (ref) => String(ref).replace(/^\{|\}$/g, '');
+
+  function valueHtml(ref, prop) {
+    if (!ref || ref === 'none') return '<span class="val text-2">none</span>';
+    const v = val(ref);
+    const g = tokens()[ref]?.group ?? groupOf(prop);
+    if (v == null) return '<span class="val"><span class="badge badge--warning">Unresolved</span></span>';
+    if (g === 'color') { const h = hex(v); return h ? `<span class="val"><span class="chip" style="background:${h}"></span>${esc(h)}</span>` : `<span class="val">${esc(v)}</span>`; }
+    if (g === 'type' && typeof v === 'object') return `<span class="val" style="display:grid;gap:2px"><span class="typ" style="${typeDecl(v, '22px')}">Ag Label</span><span class="footnote text-2">${esc(fontName(v.fontFamily) ?? '')} ${esc(v.fontSize)}/${esc(v.lineHeight)} · ${esc(v.fontWeight)}</span></span>`;
+    if (g === 'elevation') { const s = shadowOf(v); return `<span class="val"><span class="shadowbox" style="${s ? `box-shadow:${s}` : 'border:1px dashed var(--border-strong)'}"></span>${s ? esc(Array.isArray(v) ? `${v.length} shadow${v.length > 1 ? 's' : ''}` : '1 shadow') : 'none'}</span>`; }
+    if (g === 'motion') return `<span class="val">${Array.isArray(v) ? `cubic-bezier(${v.map((x) => esc(num(x) ?? '?')).join(', ')})` : `${esc(num(v) ?? v)}ms`}</span>`;
+    if (g === 'state') { const o = inRange(v, 0, 1); return `<span class="val">${o != null ? `<span class="chip" style="background:var(--text);opacity:${o}"></span>` : ''}${esc(v)}</span>`; }
+    return `<span class="val">${esc(num(v) != null ? num(v) + 'px' : typeof v === 'object' ? JSON.stringify(v) : v)}</span>`;
+  }
+
+  // ---- What the research saw.
+  const HOW = { 'forced-pseudo': 'Forced pseudo-state', observed: 'Observed on the page', attribute: 'Set by attribute' };
+  const cropHtml = (url, alt) => { const u = safeUrl(url); return u ? `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy">` : '<div class="crop-missing">Crop not uploaded</div>'; };
+  const kvHtml = (o) => { const e = Object.entries(o && typeof o === 'object' ? o : {}); return e.length ? `<ul class="kv">${e.map(([k, v]) => { const h = hex(v); return `<li>${h ? `<span class="chip" style="background:${h}"></span>` : ''}<span>${esc(k)}: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</span></li>`; }).join('')}</ul>` : '<p class="footnote text-2" style="margin:0">No property changed</p>'; };
+  function evidenceHtml(e) {
+    if (!e || e.missing) return `<div class="ev">${notice(`Evidence <code>${esc(e?.id)}</code> is not in research/evidence.json any more.`, 'warning')}</div>`;
+    const states = Array.isArray(e.states) ? e.states : [];
+    const unchanged = Array.isArray(e.unchanged) ? e.unchanged : [], browserDefault = Array.isArray(e.browserDefault) ? e.browserDefault : [];
+    const conf = num(e.confidence);
+    return `<article class="ev" data-evidence="${esc(e.id)}">
+      <div class="ev-head">${e.text ? `<strong>“${esc(e.text)}”</strong>` : ''}${e.hint ? `<span class="badge badge--info">${esc(e.hint)}</span>` : ''}<span class="badge">${esc(e.type)}</span><span class="badge">seen ${esc(num(e.count) ?? 1)}×</span>${conf != null ? `<span class="badge${+conf < 0.6 ? ' badge--warning' : ''}">confidence ${Math.round(+conf * 100)}%</span>` : ''}${e.noise ? '<span class="badge badge--warning">Marked as noise</span>' : ''}<code class="footnote text-2">${esc(e.id)}</code></div>
+      ${Array.isArray(e.where) && e.where.length ? `<ul class="where">${e.where.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+      <div class="crops">
+        <figure class="crop">${cropHtml(e.cropUrl, `${e.type} default`)}<figcaption><span class="st">Default</span></figcaption></figure>
+        ${states.map((s) => `<figure class="crop" data-state="${esc(s.state)}">${cropHtml(s.cropUrl, `${e.type} ${s.state}`)}<figcaption><span class="st">${esc(titleCase(s.state))}</span><span><span class="badge">${esc(HOW[s.how] ?? s.how ?? 'unknown')}</span></span>${kvHtml(s.changed)}</figcaption></figure>`).join('')}
+      </div>
+      ${unchanged.length || browserDefault.length ? `<div class="lists caption text-2">${unchanged.length ? `<p>No visible change: ${esc(unchanged.join(', '))}</p>` : ''}${browserDefault.length ? `<p>Drawn only by the browser's default: ${esc(browserDefault.join(', '))}</p>` : ''}</div>` : ''}
+    </article>`;
+  }
+
+  // ---- Proposed spec.
+  function tableHtml(c) {
+    const rows = rowsOf(c);
+    if (!rows.length) return '<p class="text-2">No token rows.</p>';
+    const scopes = [...new Set(rows.map((r) => r.scope))];
+    const refs = Object.keys(tokens());
+    return scopes.map((scope) => `<h4 class="h">${esc(scopeLabel(scope))}</h4>
+      <table class="tbl" data-scope="${esc(scope)}"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead><tr><th scope="col">Property</th><th scope="col">Token</th><th scope="col">Value (${esc(theme)})</th></tr></thead><tbody>
+      ${rows.filter((r) => r.scope === scope).map((r) => {
+        const prop = r.key.split('.').slice(1).join('.');
+        const g = groupOf(prop);
+        const ref = refOf(c, r);
+        const opts = refs.filter((x) => tokens()[x]?.group === g);
+        if (ref !== 'none' && !opts.includes(ref)) opts.unshift(ref);
+        const k = rowKey(r), edited = isEditedRow(c, r), id = `sel-${c.id}-${k}`.replace(/[^A-Za-z0-9_-]/g, '_');
+        return `<tr class="${edited ? 'edited' : ''}" data-rowkey="${esc(k)}">
+          <td class="prop"><label for="${esc(id)}">${esc(r.key)}</label>${edited ? '<div><span class="badge badge--info">Edited</span></div>' : ''}</td>
+          <td><select class="select" id="${esc(id)}" data-row="${esc(k)}" data-comp="${esc(c.id)}"${DIS()}>${[...opts, 'none'].map((o) => `<option value="${esc(o)}"${o === ref ? ' selected' : ''}>${esc(o === 'none' ? 'none' : shortRef(o))}${o === r.ref && edited ? ' (proposed)' : ''}</option>`).join('')}</select>
+            ${edited ? `<div class="reset"><button type="button" class="button button--ghost" style="min-height:28px;padding:2px 6px;font-size:13px" data-reset="${esc(k)}" data-comp="${esc(c.id)}"${DIS()}>Reset to ${esc(r.ref === 'none' ? 'none' : shortRef(r.ref))}</button></div>` : ''}</td>
+          <td>${valueHtml(ref, prop)}</td></tr>`;
+      }).join('')}</tbody></table>`).join('');
+  }
+  function specHtml(c) {
+    const anatomy = Array.isArray(c.anatomy) ? c.anatomy : [];
+    const f = c.foundation && typeof c.foundation === 'object' ? c.foundation : {};
+    const list = (a) => (Array.isArray(a) && a.length ? `<ul class="plain">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="text-2" style="margin:0">None.</p>');
+    const variants = Array.isArray(c.variants) ? c.variants : [], sizes = Array.isArray(c.sizes) ? c.sizes : [];
+    const sem = c.semantics && typeof c.semantics === 'object' ? c.semantics : null;
+    return `<h3 class="h">Proposed spec</h3>
+      <h4 class="h">Anatomy</h4>
+      <ul class="anat">${anatomy.map((p) => `<li><code>${esc(p.part)}</code><span>${esc(p.what)}</span>${p.optional ? '<span class="badge">optional</span>' : ''}${p.slot ? '<span class="badge">slot</span>' : ''}</li>`).join('')}</ul>
+      <h4 class="h">Variants${sizes.length ? ' and sizes' : ''}</h4>
+      <ul class="vlist">${variants.map((v) => `<li><code>${esc(v.id)}</code>${v.id === c.defaults?.variant ? ' <span class="badge">default</span>' : ''}${v.derived ? ' <span class="badge badge--warning">Derived: no evidence</span>' : ''} ${esc(v.description)}</li>`).join('')}
+        ${sizes.map((s) => `<li><span class="badge">size</span> <code>${esc(s.id)}</code>${s.id === c.defaults?.size ? ' <span class="badge">default</span>' : ''} ${esc(s.description)}</li>`).join('')}</ul>
+      <h4 class="h">Foundation</h4>
+      <dl class="found">
+        <dt>State layer</dt><dd>${f.stateLayer && f.stateLayer !== 'none' ? `overlay of <code>${esc(f.stateLayer)}</code> at the hover, pressed and focus opacities` : 'none'}</dd>
+        <dt>Focus</dt><dd>${esc({ ring: 'focus ring', tokens: 'drawn by the focus state tokens', none: 'not focusable' }[f.focus] ?? f.focus ?? '')}</dd>
+        <dt>Disabled</dt><dd>${esc({ dim: 'dimmed by semantic.state.disabled', tokens: 'drawn by the disabled state tokens', none: 'never disabled' }[f.disabled] ?? f.disabled ?? '')}</dd>
+        ${f.tapTarget != null ? `<dt>Tap target</dt><dd>${f.tapTarget ? 'keeps the platform minimum around it' : 'no minimum'}</dd>` : ''}
+        <dt>States</dt><dd>${esc((Array.isArray(c.states) ? c.states : []).join(', ') || 'none')}</dd>
+      </dl>
+      <h4 class="h">Behavior</h4>${list(c.behavior)}
+      ${sem ? `<h4 class="h">Semantics</h4><p style="margin:0 0 4px">Role <code>${esc(sem.role)}</code>${sem.label ? `, label: ${esc(sem.label)}` : ''}</p>${Array.isArray(sem.notes) && sem.notes.length ? list(sem.notes) : ''}` : ''}
+      ${Array.isArray(c.translations) && c.translations.length ? `<h4 class="h">Web to app</h4>${list(c.translations)}` : ''}
+      <h4 class="h">Tokens</h4>
+      <p class="caption text-2 lead">Change a token from the ones that fit the property. Values show the ${esc(theme)} theme.</p>
+      ${tableHtml(c)}`;
+  }
+
+  // ---- Preview: one mock per variant x (default + each state), drawn only from resolved tokens.
+  const BOX = ['background', 'border-color', 'border-width', 'radius', 'elevation'];
+  function effective(c, variant, state) {
+    const size = c.defaults?.size ?? (Array.isArray(c.sizes) ? c.sizes[0]?.id : null);
+    const scopes = ['tokens', size ? `sizes.${size}.tokens` : null, `variants.${variant}.tokens`, state !== 'default' ? `variants.${variant}.states.${state}` : null].filter(Boolean);
+    const m = {};
+    for (const scope of scopes) for (const r of rowsOf(c)) if (r.scope === scope) m[r.key] = refOf(c, r);
+    return m;
+  }
+  function mockHtml(c, variant, state) {
+    const m = effective(c, variant, state);
+    const v = (k) => val(m[k]);
+    const parts = (Array.isArray(c.anatomy) ? c.anatomy : []).map((p) => p.part);
+    const hasBox = (p) => Object.keys(m).some((k) => k.startsWith(p + '.') && BOX.includes(k.slice(p.length + 1)));
+    const box = parts.includes('field') && hasBox('field') ? 'field' : hasBox('container') || !parts.length ? 'container' : parts.find(hasBox) ?? 'container';
+    const textPart = (box === 'container' ? ['label', 'input', 'content'] : ['input', 'content', 'label']).find((p) => parts.includes(p)) ?? null;
+    const f = c.foundation && typeof c.foundation === 'object' ? c.foundation : {};
+    const textStyle = (p) => style({ color: hex(v(`${p}.foreground`)) }) + ';' + typeDecl(v(`${p}.text-style`), '20px');
+    const bg = hex(v(`${box}.background`)), bc = hex(v(`${box}.border-color`)), bw = num(v(`${box}.border-width`));
+    const padX = px(v(`${box}.padding-x`) ?? v(`${box}.padding`)), padY = px(v(`${box}.padding-y`) ?? v(`${box}.padding`));
+    const sh = shadowOf(v(`${box}.elevation`));
+    const focusRing = f.focus === 'ring' && state === 'focus' ? hex(val('{semantic.color.focus-ring}')) : null;
+    const ringW = px(val('{semantic.border-width.focus-ring}')) ?? '2px';
+    const boxStyle = style({
+      background: bg ?? 'transparent', border: bc ? `${bw ?? 1}px solid ${bc}` : bw ? `${bw}px solid transparent` : null,
+      'border-radius': px(v(`${box}.radius`)), padding: padY || padX ? `${padY ?? '0px'} ${padX ?? '0px'}` : null, gap: px(v(`${box}.gap`)),
+      'min-height': px(v(`${box}.min-height`)), 'min-width': px(v(`${box}.min-width`)), 'box-shadow': sh,
+      outline: focusRing ? `${ringW} solid ${focusRing}` : null, 'outline-offset': focusRing ? '2px' : null,
+    });
+    const layerColor = f.stateLayer && f.stateLayer !== 'none' ? hex(v(f.stateLayer)) : null;
+    const layerOpacity = ['hover', 'pressed', 'focus'].includes(state) ? inRange(val(`{semantic.state.${state}}`), 0, 1) : null;
+    const layer = layerColor && layerOpacity != null ? `<span class="layer" style="background:${layerColor};opacity:${layerOpacity}"></span>` : '';
+    const words = { label: c.name || 'Label', input: 'Typed text', content: 'Card content' };
+    const inner = textPart === 'content'
+      ? `<span class="cardtxt" style="${textStyle('content')}"><span class="txt">${esc(c.name || 'Card')} title</span><span class="txt" style="opacity:.75">Card content</span></span>`
+      : textPart ? `<span class="txt" style="${textStyle(textPart)}">${esc(words[textPart])}</span>` : '';
+    const block = box !== 'container' || textPart === 'content';
+    const boxHtml = `<span class="mock${block ? ' block' : ''}" style="${boxStyle}">${layer}${inner}</span>`;
+    let body = boxHtml;
+    if (box !== 'container') {
+      const above = parts.includes('label') && textPart !== 'label' ? `<span class="txt" style="${textStyle('label')}">Label</span>` : '';
+      const below = parts.includes('message') ? `<span class="txt" style="${textStyle('message')}">${state === 'error' ? 'Error message' : 'Helper text'}</span>` : '';
+      body = `<span class="mock-col" style="${style({ gap: px(v('container.gap')) })}">${above}${boxHtml}${below}</span>`;
+    }
+    const dim = state === 'disabled' && f.disabled === 'dim' ? inRange(val('{semantic.state.disabled}'), 0, 1) : null;
+    return `<div style="${style({ opacity: dim, width: block ? '100%' : null, display: 'flex', 'justify-content': 'center' })}">${body}</div>`;
+  }
+  function previewHtml(c) {
+    const variants = Array.isArray(c.variants) ? c.variants : [];
+    const states = ['default', ...(Array.isArray(c.states) ? c.states : [])];
+    const surface = hex(val('{semantic.color.surface}')) ?? 'var(--surface)';
+    const parts = (Array.isArray(c.anatomy) ? c.anatomy : []).map((p) => p.part);
+    const wide = parts.includes('field') || parts.includes('content');
+    return `<div class="preview"><h3 class="h">Preview</h3>
+      <p class="caption text-2 lead">Approximate preview drawn from the tokens in the ${esc(theme)} theme, with your edits: ${c.defaults?.size ? `size ${esc(c.defaults.size)}, ` : ''}each variant in each state. Golden renders of the built widget replace it later.</p>
+      ${variants.map((vr) => `<div class="vrow"><h4 class="h">${esc(titleCase(vr.id))}${vr.derived ? '<span class="badge badge--warning">Derived</span>' : ''}</h4>
+        <div class="cells${wide ? ' wide' : ''}">${states.map((st) => `<figure class="cell" data-mock data-variant="${esc(vr.id)}" data-state="${esc(st)}"><div class="mock-stage" style="background:${surface}">${mockHtml(c, vr.id, st)}</div><figcaption>${esc(titleCase(st))}</figcaption></figure>`).join('')}</div></div>`).join('')}
+    </div>`;
+  }
+
+  function compHtml(c) {
+    const d = decisionOf(c);
+    const ev = Array.isArray(c.evidence) ? c.evidence : [];
+    const rules = Array.isArray(c.rules) ? c.rules : [];
+    const nEdits = rowsOf(c).filter((r) => isEditedRow(c, r)).length;
+    const idx = comps.findIndex((x) => x.id === c.id);
+    const next = comps[idx + 1] ?? { id: GAPS, name: 'Gaps' };
+    return `<section class="panel card" id="c-${esc(c.id)}" role="tabpanel" aria-labelledby="tab-${esc(c.id)}" data-decision="${esc(d)}">
+      <div class="comp-head">
+        <h2>${esc(c.name)} <code class="badge">${esc(c.className)}</code></h2>
+        <div class="badges"><span class="badge">${esc(c.tier)}</span><span class="badge">type ${esc(c.type)}</span><span class="badge${d === 'accept' ? ' badge--success' : d === 'changes' ? ' badge--warning' : d === 'reject' ? ' badge--danger' : ''}" data-status>${GLYPH[d]}${STATUS[d]}${nEdits ? ` · ${nEdits} edited` : ''}</span></div>
+        ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+      </div>
+      ${rules.length ? `<div class="rules">${notice(`<strong>Check these: the research and the spec disagree</strong><ul>${rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`, 'warning')}</div>` : ''}
+      <div class="cols">
+        <div><h3 class="h">What the research saw</h3>${ev.length ? ev.map(evidenceHtml).join('') : '<p class="text-2">No evidence is cited.</p>'}</div>
+        <div>${specHtml(c)}</div>
+      </div>
+      ${previewHtml(c)}
+      <div class="decide-wrap">
+        <div class="field"><label class="field__label" for="note-${esc(c.id)}">Note on ${esc(c.name)}</label>
+        <textarea class="textarea" id="note-${esc(c.id)}" data-note="${esc(c.id)}" placeholder="What should change? Why reject it?"${DIS()}>${esc(c.note ?? '')}</textarea></div>
+        ${confirmReject === c.id ? `<div class="confirm" role="alert"><p>Reject ${esc(c.name)}? The spec moves to the gaps list with your note as the reason, and it isn't built.</p><button type="button" class="button button--danger" data-confirm-reject="${esc(c.id)}">Reject it</button><button type="button" class="button button--ghost" data-cancel-reject="${esc(c.id)}">Cancel</button></div>` : ''}
+        <div class="decide">
+          <button type="button" class="button" id="dec-accept-${esc(c.id)}" data-decide="accept" data-comp="${esc(c.id)}" aria-pressed="${d === 'accept'}"${DIS()}>${CHECK}${d === 'accept' ? 'Accepted' : 'Accept'}</button>
+          <button type="button" class="button button--outlined" id="dec-changes-${esc(c.id)}" data-decide="changes" data-comp="${esc(c.id)}" aria-pressed="${d === 'changes'}"${DIS()}>${GLYPH.changes}${d === 'changes' ? 'Changes requested' : 'Request changes'}</button>
+          <button type="button" class="button button--danger" id="dec-reject-${esc(c.id)}" data-decide="reject" data-comp="${esc(c.id)}" aria-pressed="${d === 'reject'}"${DIS()}>${GLYPH.reject}${d === 'reject' ? 'Rejected' : 'Reject'}</button>
+          ${saving.has('components/' + c.id) ? '<span class="saving caption">Saving…</span>' : ''}
+        </div>
+      </div>
+    </section>
+    <div class="after"><button type="button" class="button button--ghost" data-goto="${esc(next.id)}">Next: ${esc(next.name)}</button></div>`;
+  }
+
+  function gapsHtml() {
+    return `<section class="panel card" id="c-${GAPS}" role="tabpanel" aria-labelledby="tab-${GAPS}">
+      <div class="comp-head"><h2>Gaps <span class="badge">${gaps.length}</span></h2>
+      <p class="text-2">Components the system doesn't specify yet: not enough evidence, or rejected in review. Tick a gap to have callsign-flutter look for more evidence, or build it anyway if your note says so.</p></div>
+      <div style="margin-top:16px">${gaps.length ? gaps.map((g) => {
+        const ev = Array.isArray(g.evidence) ? g.evidence : [];
+        return `<article class="gap card" data-gap="${esc(g.id)}">
+          <h3>${esc(titleCase(g.type))} ${g.rejected ? '<span class="badge badge--danger">Rejected in review</span>' : ''}${g.request ? '<span class="badge badge--info">Requested</span>' : ''}${saving.has('gaps/' + g.id) ? '<span class="saving caption">Saving…</span>' : ''}</h3>
+          <p>${esc(g.why)}</p>
+          ${ev.length ? ev.map(evidenceHtml).join('') : '<p class="caption text-2">No evidence was collected for it.</p>'}
+          <label class="check"><input type="checkbox" id="req-${esc(g.id)}" data-request="${esc(g.id)}"${g.request ? ' checked' : ''}${DIS()}>Look for evidence or build it anyway</label>
+          <div class="field"><label class="field__label" for="gn-${esc(g.id)}">Note on ${esc(g.type)}</label>
+          <textarea class="textarea" id="gn-${esc(g.id)}" data-gapnote="${esc(g.id)}" placeholder="Where to look, or how it should work"${DIS()}>${esc(g.note ?? '')}</textarea></div>
+        </article>`;
+      }).join('') : '<p class="text-2">No gaps.</p>'}</div>
+    </section>`;
+  }
+
+  function renderThemes() {
+    const th = Array.isArray(meta.themes) ? meta.themes.filter((t) => t === 'light' || t === 'dark') : [];
+    if (!th.includes(theme)) theme = th[0] ?? 'light';
+    $('#themes').innerHTML = th.length > 1 ? `<div class="seg"><span class="caption text-2" id="theme-label">Preview theme</span><div class="seg-buttons" role="group" aria-labelledby="theme-label">${th.map((t) => `<button type="button" id="theme-${esc(t)}" data-theme-pick="${esc(t)}" aria-pressed="${t === theme}">${esc(titleCase(t))}</button>`).join('')}</div></div>` : '';
+  }
+  function render(force) {
+    // Don't swap the DOM under someone typing; render when they leave the field.
+    const a = document.activeElement;
+    // Nor between a press and its click: a blur-triggered save would otherwise replace the button being clicked.
+    if (!force && pointerDown) { dirty = true; return; }
+    if (!force && a && panel.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox') { dirty = true; return; }
+    dirty = false;
+    const focusId = a && a.id && (panel.contains(a) || $('#nav').contains(a)) ? a.id : null;
+    const done = comps.filter((c) => decisionOf(c) !== 'pending').length, flagged = gaps.filter((g) => g.request || String(g.note ?? '').trim()).length;
+    $('#counts').textContent = comps.length || gaps.length ? `${done} of ${comps.length} components decided · ${flagged} of ${gaps.length} gaps flagged` : 'Loading…';
+    // A hash or a click picks the tab; until the components arrive, don't settle on the fallback.
+    const ids = [...comps.map((c) => c.id), GAPS];
+    if (!ids.includes(active) && comps.length) active = comps[0].id;
+    const view = ids.includes(active) ? active : GAPS;
+    $('#nav').innerHTML = comps.map((c) => { const d = decisionOf(c); return `<button type="button" class="tab" role="tab" id="tab-${esc(c.id)}" data-tab="${esc(c.id)}" aria-selected="${c.id === view}" aria-controls="c-${esc(c.id)}" tabindex="${c.id === view ? 0 : -1}">${GLYPH[d]}${esc(c.name)}<span class="sr">, ${STATUS[d]}</span></button>`; }).join('')
+      + `<button type="button" class="tab" role="tab" id="tab-${GAPS}" data-tab="${GAPS}" aria-selected="${view === GAPS}" aria-controls="c-${GAPS}" tabindex="${view === GAPS ? 0 : -1}">Gaps <span class="count">(${gaps.length})</span></button>`;
+    if (!comps.length && !gaps.length) { if (db) panel.innerHTML = notice('No components yet. callsign-flutter seeds them after it publishes this page.'); return; }
+    const ro = readOnly ? `<div class="readonly-note">${notice('You can read this review but not change it. Ask the owner for edit access to decide.')}</div>` : '';
+    panel.innerHTML = ro + (view === GAPS ? gapsHtml() : compHtml(comps.find((c) => c.id === view)));
+    if (focusId) document.getElementById(focusId)?.focus();
+  }
+  function show(id, focusTab) {
+    active = id; confirmReject = null;
+    try { history.replaceState(null, '', '#c-' + encodeURIComponent(id)); } catch { /* sandboxed viewer */ }
+    render(true);
+    if (focusTab) $('#nav [aria-selected="true"]')?.focus();
+    else { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+    $('#nav [aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  $('#nav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) show(b.dataset.tab, true); });
+  $('#nav').addEventListener('keydown', (ev) => {
+    const ids = [...comps.map((c) => c.id), GAPS];
+    const i = ids.indexOf(active);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[ev.key];
+    if (to == null) return;
+    ev.preventDefault();
+    show(ids[(to + ids.length) % ids.length], true);
+  });
+  $('#themes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-theme-pick]'); if (!b) return; theme = b.dataset.themePick; renderThemes(); render(true); $('#theme-' + theme)?.focus(); });
+  let pointerDown = false;
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { pointerDown = false; setTimeout(() => { if (dirty) render(); }, 0); }, true);
+  panel.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 0));
+  panel.addEventListener('error', (ev) => { const t = ev.target; if (t.tagName === 'IMG' && !t.dataset.failed) { t.dataset.failed = '1'; t.outerHTML = '<div class="crop-missing">Crop could not be loaded</div>'; } }, true);
+
+  // One write at a time per doc.
+  function save(key, patch) {
+    if (!db || readOnly) return;
+    saving.add(key);
+    queues[key] = (queues[key] ?? Promise.resolve()).then(async () => {
+      try { await db.doc(key).update({ ...patch, updatedAt: new Date().toISOString() }); }
+      catch (e) {
+        // A well-formed write refused with invalid_argument means this viewer can't write: read-only for the visit.
+        if (e?.code === 'invalid_argument') readOnly = true;
+        alert('Could not save: ' + (e?.message ?? e?.code ?? e));
+      }
+    }).finally(() => { saving.delete(key); render(); });
+    render();
+  }
+  const comp = (id) => comps.find((x) => x.id === id);
+  const gap = (id) => gaps.find((x) => x.id === id);
+  function setEdit(c, k, ref) {
+    const r = rowsOf(c).find((x) => rowKey(x) === k); if (!r) return;
+    // The whole edits object is written. A reset writes the proposed ref back: update() merges nested objects, so a
+    // removed key would survive in the db, and apply-review.mjs skips an edit equal to the spec's value.
+    c.edits = { ...edits(c), [k]: ref };
+    save('components/' + c.id, { edits: c.edits });
+  }
+  function decide(c, d) {
+    const note = panel.querySelector(`[data-note="${CSS.escape(c.id)}"]`)?.value ?? c.note ?? '';
+    c.decision = d; c.note = note; confirmReject = null;
+    save('components/' + c.id, { decision: d, note });
+  }
+
+  panel.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.goto) { show(b.dataset.goto); return; }
+    const c = comp(b.dataset.comp ?? b.dataset.confirmReject ?? b.dataset.cancelReject);
+    if (b.dataset.reset && c) { const r = rowsOf(c).find((x) => rowKey(x) === b.dataset.reset); if (r) setEdit(c, b.dataset.reset, r.ref); return; }
+    if (b.dataset.confirmReject && c) { decide(c, 'reject'); return; }
+    if (b.dataset.cancelReject) { confirmReject = null; render(true); return; }
+    if (b.dataset.decide && c) {
+      const cur = decisionOf(c);
+      if (cur === b.dataset.decide) { decide(c, 'pending'); return; }
+      if (b.dataset.decide === 'reject') { confirmReject = c.id; render(true); panel.querySelector('[data-confirm-reject]')?.focus(); return; }
+      decide(c, b.dataset.decide);
+    }
+  });
+  panel.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (t.dataset.row) { const c = comp(t.dataset.comp); if (c) setEdit(c, t.dataset.row, t.value); }
+    else if (t.dataset.note) { const c = comp(t.dataset.note); if (c && t.value !== (c.note ?? '')) { c.note = t.value; save('components/' + c.id, { note: t.value }); } }
+    else if (t.dataset.request) { const g = gap(t.dataset.request); if (g) { g.request = t.checked; save('gaps/' + g.id, { request: t.checked }); } }
+    else if (t.dataset.gapnote) { const g = gap(t.dataset.gapnote); if (g && t.value !== (g.note ?? '')) { g.note = t.value; save('gaps/' + g.id, { note: t.value }); } }
+  });
+
+  const timer = setTimeout(() => { if (!loaded) panel.innerHTML = notice('The review could not be loaded yet. Open this page in claude.ai while signed in, or wait a moment.'); }, 10000);
+  const fail = (err) => { clearTimeout(timer); loaded = true; panel.innerHTML = notice(`Could not load the review (${esc(err?.code ?? 'error')}).`); };
+  (async () => {
+    try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+    if (!db) { clearTimeout(timer); loaded = true; panel.innerHTML = notice('This page needs claude.ai to load and save the component review. Open it there while signed in.'); return; }
+    Promise.resolve(window.claude?.use?.('user')).then(async (user) => { const can = await user?.can?.('data.write'); if (can === false) { readOnly = true; render(true); } }, () => {});
+    db.doc('meta/run').get().then((s) => {
+      meta = (s.exists ? s.data() : null) ?? {};
+      if (meta.brand) $('#brand').textContent = String(meta.brand);
+      if (meta.title) $('#title').textContent = String(meta.title);
+      if (meta.subtitle) $('#sub').textContent = String(meta.subtitle);
+      loadFonts(meta.fonts);
+      renderThemes(); render();
+    }).catch(() => {});
+    db.collection('components').orderBy('order').onSnapshot((snap) => { clearTimeout(timer); loaded = true; comps = snap.docs.map((d) => ({ ...d.data(), id: d.id })); render(); }, fail);
+    db.collection('gaps').orderBy('order').onSnapshot((snap) => { gaps = snap.docs.map((d) => ({ ...d.data(), id: d.id })); render(); }, fail);
+  })();
+})();
+</script>

@@ -5,6 +5,7 @@
 // `flutter pub get/analyze/test` in the scaffolded repos are separate steps in scripts/test.mjs.
 // Usage: node test/scaffold.test.mjs [fixture ...]
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, readdir, rm, access, mkdir } from 'node:fs/promises';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,14 +67,28 @@ await test('bad inputs fail before anything is written', async () => {
   await writeFile(badCfg, JSON.stringify(cfg));
   await assert.rejects(scaffold({ config: badCfg, tokens: f.tokens, out: dir, pubGet: false, log: () => {} }), /Missing file nowhere\/Missing-Regular\.ttf not found/);
   assert.equal(await exists(dir), false);
-  await rm(bad); await rm(badCfg);
+  // A component spec whose token ref does not resolve is refused before anything is written.
+  const spec = JSON.parse(await readFile(join(ROOT, 'fixtures/fernhill/components.json'), 'utf8'));
+  spec.components.button.tokens['container.radius'] = '{semantic.radius.nowhere}';
+  const badSpec = join(ROOT, 'out/test/_bad-components.json');
+  await writeFile(badSpec, JSON.stringify(spec));
+  await assert.rejects(scaffold({ config: f.config, tokens: f.tokens, components: badSpec, out: dir, pubGet: false, log: () => {} }), /components\.json: components\.button\.tokens\.container\.radius: \{semantic\.radius\.nowhere\} does not resolve/);
+  assert.equal(await exists(dir), false);
+  await rm(bad); await rm(badCfg); await rm(badSpec);
 });
 
 const only = process.argv.slice(2);
 for (const f of (await fixtures()).filter((x) => !only.length || only.includes(x.name))) {
   await rm(f.out, { recursive: true, force: true });
-  const res = await scaffold({ config: f.config, tokens: f.tokens, out: f.out, pubGet: false, log: () => {} });
+  const res = await scaffold({ config: f.config, tokens: f.tokens, components: f.components, out: f.out, pubGet: false, log: () => {} });
   const vars = res.vars;
+
+  if (f.components) {
+    await test(`${f.name}: component specs land in components/ and the repo's own validate passes`, async () => {
+      assert.ok(await exists(join(f.out, 'components/components.json')));
+      execFileSync(process.execPath, ['scripts/validate.mjs'], { cwd: f.out, stdio: 'pipe' });
+    });
+  }
 
   await test(`${f.name}: scaffold refuses a non-empty directory without --update`, async () => {
     await assert.rejects(scaffold({ config: f.config, tokens: f.tokens, out: f.out, pubGet: false, log: () => {} }), /is not empty/);

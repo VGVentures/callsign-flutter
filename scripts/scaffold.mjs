@@ -1,13 +1,15 @@
 // Scaffold (or update) a generated Flutter design-system monorepo from the engine template, a config and tokens.
 //
-//   node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> --out <dir> [--update] [--no-pub-get]
+//   node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> [--components <components.json>] --out <dir>
+//                             [--update] [--no-pub-get]
 //
 // Writes, in order:
 //   1. engine/flutter/template/**  rendered with the brand's names. Template-owned: always (re)written; never hand-edit.
 //   2. engine/flutter/seed/**      rendered once, only when missing. Authored afterwards (widget barrel, Widgetbook
 //                                  component lists, package README).
 //   3. scripts/ and schema/        the engine (Node), so the repo runs without the plugin: npm run tokens|validate|verify.
-//   4. brand.config.json, tokens/tokens.json  inputs. Written on a fresh scaffold; on --update only when passed.
+//   4. brand.config.json, tokens/tokens.json, components/components.json (optional)  inputs. Written on a fresh
+//                                  scaffold; on --update only when passed.
 //   5. packages/<pkg>/fonts/       the brand font files named in brand.config.json, copied (never recreated).
 //   6. generated token Dart, pubspec font entries and tokens/contrast.json (npm run tokens), then `dart format`.
 //   7. `flutter pub get` at the workspace root (skip with --no-pub-get).
@@ -17,7 +19,7 @@ import { readFile, writeFile, mkdir, cp, access, readdir, copyFile } from 'node:
 import { execFileSync } from 'node:child_process';
 import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, checkConfig, checkTokens } from '../engine/scripts/lib/schema.mjs';
+import { validate, checkConfig, checkTokens, checkComponents } from '../engine/scripts/lib/schema.mjs';
 import { buildTokens } from '../engine/scripts/tokens/build.mjs';
 import { emitDart } from '../engine/scripts/tokens/dart.mjs';
 
@@ -147,19 +149,30 @@ const GENERATED_PACKAGE_JSON = (vars) => ({
     'collect:components': 'node scripts/collect/components.mjs',
     'collect:assets': 'node scripts/collect/assets.mjs',
     'collect:merge': 'node scripts/collect/merge-evidence.mjs',
+    'synthesize:summary': 'node scripts/synthesize/summarize.mjs',
+    'synthesize:findings': 'node scripts/synthesize/findings.mjs',
+    'components:summary': 'node scripts/components/summarize.mjs',
+    'components:review': 'node scripts/components/review.mjs',
   },
   // The collectors' only dependency (CLAUDE.md: zero runtime dependencies except Playwright). Optional: without it,
   // web sources fail with an install hint and every other step still runs.
   devDependencies: { playwright: '^1.65.1' },
 });
 
-export async function scaffold({ config: configPath, tokens: tokensPath, out, update = false, pubGet = true, log = console.log }) {
+export async function scaffold({ config: configPath, tokens: tokensPath, components: componentsPath, out, update = false, pubGet = true, log = console.log }) {
   out = resolve(out);
   const configSrc = configPath ? resolve(configPath) : join(out, 'brand.config.json');
   const tokensSrc = tokensPath ? resolve(tokensPath) : join(out, 'tokens/tokens.json');
   const config = await json(configSrc);
   const tokens = await json(tokensSrc);
   checkInputs(config, tokens, await json(join(ENGINE, 'schema/brand.config.schema.json')), await json(join(ENGINE, 'schema/tokens.schema.json')));
+  // Component specs are checked against these tokens (refs resolve); evidence citations are checked later by validate.
+  const components = componentsPath ? await json(resolve(componentsPath)) : null;
+  if (components) {
+    const errs = [...validate(await json(join(ENGINE, 'schema/component.schema.json')), components)];
+    if (!errs.length) errs.push(...checkComponents(components, tokens).errors);
+    if (errs.length) throw new Error('invalid inputs:\n  ' + errs.map((e) => `components.json: ${e}`).join('\n  '));
+  }
   const vars = templateVars(config);
   // Everything that can reject the inputs runs before the first write, so a failed scaffold leaves no partial repo.
   emitDart(tokens, { packageName: vars.package });
@@ -206,6 +219,10 @@ export async function scaffold({ config: configPath, tokens: tokensPath, out, up
     await mkdir(join(out, 'tokens'), { recursive: true });
     await writeFile(join(out, 'tokens/tokens.json'), JSON.stringify({ ...tokens, $schema: '../schema/tokens.schema.json' }, null, 2) + '\n');
   }
+  if (components) {
+    await mkdir(join(out, 'components'), { recursive: true });
+    await writeFile(join(out, 'components/components.json'), JSON.stringify({ ...components, $schema: '../schema/component.schema.json' }, null, 2) + '\n');
+  }
 
   // 5. font files, resolved against the config file's folder (checked above)
   if (fontFiles.length) await mkdir(fontsDir, { recursive: true });
@@ -227,11 +244,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const a = process.argv.slice(2);
   const val = (f) => (a.includes(f) ? a[a.indexOf(f) + 1] : undefined);
   if (!val('--out') || (!a.includes('--update') && (!val('--config') || !val('--tokens')))) {
-    console.error('Usage: node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> --out <dir> [--update] [--no-pub-get]');
+    console.error('Usage: node scripts/scaffold.mjs --config <brand.config.json> --tokens <tokens.json> [--components <components.json>] --out <dir> [--update] [--no-pub-get]');
     process.exit(2);
   }
   try {
-    await scaffold({ config: val('--config'), tokens: val('--tokens'), out: val('--out'), update: a.includes('--update'), pubGet: !a.includes('--no-pub-get') });
+    await scaffold({ config: val('--config'), tokens: val('--tokens'), components: val('--components'), out: val('--out'), update: a.includes('--update'), pubGet: !a.includes('--no-pub-get') });
   } catch (e) {
     console.error(`FAIL scaffold: ${e.message}`);
     process.exit(1);

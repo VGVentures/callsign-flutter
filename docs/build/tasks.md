@@ -5,9 +5,9 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 ## Budget (hard caps)
 | Cap | Limit | Used |
 |---|---|---|
-| Builder subagents running at once | 2 | 0 |
-| Builder spawns, whole build | 10 | 0 |
-| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round |
+| Builder subagents running at once | 2 | 1 (M4) |
+| Builder spawns, whole build | 10 | 1 (M4: the two review pages) |
+| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round; M4: 1, 1 fix round |
 | Eval runs | 12 (+6 retry) | 0 |
 
 ## M0 · Bootstrap — done
@@ -87,14 +87,23 @@ Carry into M4+:
 - Owner settled 2026-11-25: D18 and D19 confirmed; the orchestrator's intake gets an optional question for public form and settings pages, passed to the collectors as `--paths` (P-17); family-wide asset packages stay refused until multi-brand is in scope.
 - Third-party widgets are collected as real components; researchers mark them `noise` (references/components.md).
 
-## M4 · Synthesis + component specs — todo
+## M4 · Synthesis + component specs — done
 | Task | Status |
 |---|---|
-| Port synthesize (summarize, findings, apply-findings, findings.html) with app roles | todo |
-| `component.schema.json` + `flutter-components` skill | todo |
-| Component review Artifact | todo |
+| Port synthesize (summarize, findings, apply-findings, findings.html) with app roles | done |
+| `component.schema.json` + `flutter-components` skill | done |
+| Component review Artifact | done |
 
 **Gate:** the synthesize suite passes, and fixture specs validate and contain only token refs.
+
+**Gate result: PASS** (2026-11-25). `npm run verify` from a clean `out/`: validate ok (7 fixture files, including both `components.json` and fernhill's `evidence.json`), leak-check clean (262 files), then every suite: schemas 9/9, synthesize 18/18 (findings on both fixtures, the failing dark focus ring as a contrast check, discovery, apply keeps tokens valid, hostile values refused), component specs 18/18 (fixture specs validate, cite evidence that exists, hold only `{semantic.…}` refs and no literal anywhere, cover every core type; the schema and `checkComponents` reject planted problems; stable component ids; apply-review refuses edits outside the spec), review pages 8/8 (both pages in Chromium on a stubbed db: render, write the fields the apply scripts read, the page's writes round-trip through apply into valid files, hostile text escaped, no sideways scroll at 390), scaffold 11/11 (byte-identical to the reference; `--components` lands and validates; a bad spec is refused before any write), collectors and the M3 gate, and pub get / analyze / test of the reference repo and both scaffolds. Verifier (fresh context): FAIL on the first pass (apply scripts wrote invalid files from page input; the text-field spec would not rebuild M1's padding and disabled dimming; `checkComponents` holes), one fix round (P-25 to P-27), then PASS on all 8 criteria. Two low findings from the re-check (CSS font stacks and out-of-range easing accepted as edits) fixed and tested; two left as notes below.
+
+Carry into M5+:
+- Owner settled 2026-11-25 (took every recommendation): D25 (spec shape), D28 (fixture specs follow M1, not the evidence), D29 (neutral review-page chrome) and D30 (logos not bundled, a gap per brand) confirmed; the orchestrator command joins M5.
+- M5 builders read `components/components.json` only. The text-field `behavior` lines carry what tokens can't (padding compensation, dimming scope, error over focus); the M5 gate is the real test of whether specs are complete enough (P-27).
+- `checkComponents` still accepts an empty variant token map and a size named like a variant (verifier, low). Tighten if M5 builders trip on either.
+- The component review preview is an approximation; golden renders next to evidence crops are M6's visual review (D31).
+- No `commands/callsign-flutter.md` orchestrator yet: Phases 2 and 3 are runnable through the skills and scripts. The orchestrator is now an M5 task (owner, 2026-11-25), written after the component-builder agent exists.
 
 ## M5 · Authoring — todo
 | Task | Status |
@@ -102,6 +111,7 @@ Carry into M4+:
 | `flutter-author` skill: one reference per core component | todo |
 | `component-builder` agent | todo |
 | DESIGN.md generation, gaps backlog, generated Claude skill | todo |
+| `commands/callsign-flutter.md` orchestrator: phases 0–6, gates, caps, `.forge/state.json`, `--config/--yes/--resume` | todo |
 
 **Gate:** agents rebuild M1's components from specs and the goldens match.
 

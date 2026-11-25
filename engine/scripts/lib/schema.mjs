@@ -1,6 +1,6 @@
 // Minimal JSON Schema validator (the subset callsign-flutter schemas use; ported from callsign-brand-forge). Zero dependencies.
 // Supports: type (string or array), const, enum, required, properties, additionalProperties (bool|schema), items,
-// minItems, minLength, minProperties, minimum, maximum, pattern, $ref (#/$defs/...).
+// minItems, minLength, minProperties, minimum, maximum, pattern, propertyNames, $ref (#/$defs/...).
 // Returns an array of "path: message" strings; empty means valid.
 
 const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
@@ -44,6 +44,7 @@ export function validate(schema, data) {
     if (t === 'object') {
       for (const k of s.required ?? []) if (!(k in v)) err(`missing required "${k}"`);
       if (s.minProperties != null && Object.keys(v).length < s.minProperties) err(`must have >= ${s.minProperties} properties`);
+      if (s.propertyNames) for (const k of Object.keys(v)) { const pn = deref(s.propertyNames); if (pn.pattern && !new RegExp(pn.pattern).test(k)) err(`property name "${k}" must match ${pn.pattern}`); }
       for (const [k, x] of Object.entries(v)) {
         const p = path ? `${path}.${k}` : k;
         if (s.properties && k in s.properties) check(s.properties[k], x, p);
@@ -117,8 +118,91 @@ export function checkTokens(tokens) {
   };
   walk(tokens.semantic, 'semantic', checkRefs);
   for (const [id, theme] of Object.entries(tokens.theme ?? {})) walk(theme.semantic, `theme.${id}.semantic`, checkRefs);
+  // Flutter has FontWeight.w100 … w900 only.
+  for (const [k, leaf] of Object.entries(tokens.core?.font?.weight ?? {})) if (isLeaf(leaf) && typeof leaf.$value === 'number' && leaf.$value % 100 !== 0) errors.push(`core.font.weight.${k}: ${leaf.$value} is not a multiple of 100 (Flutter has FontWeight.w100 to w900)`);
   walk(tokens.core, 'core', (node, path) => {
     if (typeof node.$value === 'string' && REF.test(node.$value) && !resolves(node.$value)) errors.push(`${path}: reference ${node.$value} does not resolve`);
   });
   return errors;
+}
+
+// Cross-field checks for components/components.json (D25, D26). Every token map value is "none" or a
+// {semantic.…} reference that resolves in tokens.json and belongs to the token group its property takes; token keys
+// name a part in the anatomy; state maps only use declared states; defaults name a real variant and size.
+// Optional evidence: every cited id must exist (after redirects). Returns { errors, warnings }.
+export const COMPONENT_PROPERTIES = {
+  background: 'color', foreground: 'color', 'border-color': 'color', 'overlay-color': 'color', 'icon-color': 'color',
+  'cursor-color': 'color', 'selection-color': 'color', 'placeholder-color': 'color', 'track-color': 'color', 'thumb-color': 'color', 'indicator-color': 'color',
+  'text-style': 'type',
+  padding: 'spacing', 'padding-x': 'spacing', 'padding-y': 'spacing', gap: 'spacing', 'min-height': 'spacing', 'min-width': 'spacing', size: 'spacing',
+  radius: 'radius', 'border-width': 'border-width', elevation: 'elevation', opacity: 'state',
+  duration: 'motion', easing: 'motion',
+};
+export function checkComponents(spec, tokens, { evidence = null, redirects = {} } = {}) {
+  const errors = [], warnings = [];
+  const get = (path) => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), tokens);
+  const isLeaf = (v) => v && typeof v === 'object' && '$value' in v;
+  const brand = tokens?.$extensions?.forge?.brand;
+  if (brand && spec.brand !== brand) errors.push(`brand: "${spec.brand}" is not the tokens brand ("${brand}")`);
+  const byId = evidence ? new Map((evidence.candidates ?? []).map((c) => [c.id, c])) : null;
+  const own = (o, k) => o != null && typeof o === 'object' && Object.hasOwn(o, k);
+  const follow = (id) => { let cur = id; for (let i = 0; i < 8 && redirects[cur] && redirects[cur] !== cur; i++) cur = redirects[cur]; return cur; };
+  // A spec cites component evidence of its own type (token evidence may be cited too, but not another component type).
+  const cites = (list, at, type) => {
+    if (!byId) return;
+    for (const id of list ?? []) {
+      const c = byId.get(follow(id));
+      if (!c) warnings.push(`${at}: evidence id ${id} not found in research/evidence.json`);
+      else if (c.kind === 'component' && type && c.value?.type !== type) warnings.push(`${at}: evidence id ${id} is a ${c.value?.type}, not a ${type}`);
+    }
+  };
+  const checkMap = (map, at, parts) => {
+    for (const [key, val] of Object.entries(map ?? {})) {
+      const [part, prop] = key.split('.');
+      if (!parts.has(part)) errors.push(`${at}.${key}: part "${part}" is not in the anatomy`);
+      const group = own(COMPONENT_PROPERTIES, prop) ? COMPONENT_PROPERTIES[prop] : null;
+      if (!group) { errors.push(`${at}.${key}: unknown property "${prop}" (known: ${Object.keys(COMPONENT_PROPERTIES).join(', ')})`); continue; }
+      if (val === 'none') continue;
+      const m = /^\{(semantic\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/.exec(val);
+      if (!m) { errors.push(`${at}.${key}: must be a {semantic.…} reference or none, got ${JSON.stringify(val)}`); continue; }
+      if (!isLeaf(get(m[1]))) { errors.push(`${at}.${key}: ${val} does not resolve in tokens.json`); continue; }
+      const g = m[1].split('.')[1];
+      if (g !== group) errors.push(`${at}.${key}: ${prop} takes a semantic.${group} token, got ${val}`);
+      else if (group === 'motion' && (prop === 'easing') !== Array.isArray(resolveLeaf(m[1]))) errors.push(`${at}.${key}: ${prop} needs a ${prop === 'easing' ? 'curve' : 'duration'}, ${val} is not one`);
+    }
+  };
+  const resolveLeaf = (path) => { let v = get(path)?.$value; for (let i = 0; i < 8 && typeof v === 'string' && /^\{.+\}$/.test(v); i++) v = get(v.slice(1, -1))?.$value; return v; };
+  for (const [id, c] of Object.entries(spec.components ?? {})) {
+    const at = `components.${id}`;
+    if (!/^[a-z][a-z0-9-]*$/.test(id)) errors.push(`${at}: id must be kebab-case`);
+    const parts = new Set((c.anatomy ?? []).map((p) => p.part));
+    if (parts.size !== (c.anatomy ?? []).length) errors.push(`${at}.anatomy: duplicate part`);
+    const states = new Set(c.states ?? []);
+    cites(c.evidence, at, c.type);
+    if (byId && !(c.evidence ?? []).some((id) => byId.get(follow(id))?.kind === 'component')) warnings.push(`${at}: cites no component evidence`);
+    checkMap(c.tokens, `${at}.tokens`, parts);
+    if (c.foundation?.stateLayer && c.foundation.stateLayer !== 'none') {
+      const [part, prop] = c.foundation.stateLayer.split('.');
+      if (!parts.has(part)) errors.push(`${at}.foundation.stateLayer: part "${part}" is not in the anatomy`);
+      if (!own(COMPONENT_PROPERTIES, prop) || COMPONENT_PROPERTIES[prop] !== 'color') errors.push(`${at}.foundation.stateLayer: "${prop}" is not a color property`);
+    }
+    if (c.foundation?.disabled === 'none' && states.has('disabled')) errors.push(`${at}.foundation.disabled: "none" but "disabled" is in states`);
+    if (c.foundation?.focus === 'ring' && !states.has('focus')) errors.push(`${at}.foundation.focus: a focus ring needs "focus" in states`);
+    if (c.foundation?.disabled !== 'none' && !states.has('disabled')) errors.push(`${at}.foundation.disabled: "${c.foundation?.disabled}" needs "disabled" in states`);
+    for (const [vid, v] of Object.entries(c.variants ?? {})) {
+      cites(v.evidence, `${at}.variants.${vid}`, c.type);
+      checkMap(v.tokens, `${at}.variants.${vid}.tokens`, parts);
+      for (const [st, map] of Object.entries(v.states ?? {})) {
+        if (!states.has(st)) errors.push(`${at}.variants.${vid}.states.${st}: "${st}" is not in the component's states`);
+        checkMap(map, `${at}.variants.${vid}.states.${st}`, parts);
+      }
+    }
+    for (const [sid, s] of Object.entries(c.sizes ?? {})) { cites(s.evidence, `${at}.sizes.${sid}`, c.type); checkMap(s.tokens, `${at}.sizes.${sid}.tokens`, parts); }
+    if (c.defaults && !own(c.variants, c.defaults.variant)) errors.push(`${at}.defaults.variant: "${c.defaults.variant}" is not a variant`);
+    if (c.defaults?.size && !own(c.sizes, c.defaults.size)) errors.push(`${at}.defaults.size: "${c.defaults.size}" is not a size`);
+    if (c.sizes && Object.keys(c.sizes).length && !c.defaults?.size) errors.push(`${at}.defaults.size: required when the component has sizes`);
+  }
+  const gapTypes = new Set((spec.gaps ?? []).map((g) => g.type));
+  for (const c of Object.values(spec.components ?? {})) if (gapTypes.has(c.type) && !(spec.gaps ?? []).find((g) => g.type === c.type)?.rejected) warnings.push(`gaps: "${c.type}" is both a spec and a gap`);
+  return { errors, warnings };
 }

@@ -1,0 +1,81 @@
+{
+  "$schema": "../../engine/schema/component.schema.json",
+  "$description": "Synthetic fixture: North Quay Ferries (fictional). No component evidence was collected, so every core component is a gap (D03).",
+  "version": "0.1.0",
+  "brand": "north-quay",
+  "components": {},
+  "gaps": [
+    {
+      "type": "button",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "text-field",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "checkbox",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "radio",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "switch",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "chip",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "badge",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "avatar",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "icon",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "divider",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "card",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "list-tile",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "app-bar",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "bottom-nav",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "dialog",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "sheet",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "toast",
+      "why": "No component evidence: the fixture has tokens only."
+    },
+    {
+      "type": "search-field",
+      "why": "No component evidence: the fixture has tokens only."
+    }
+  ]
+}
