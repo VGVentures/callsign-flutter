@@ -7,8 +7,8 @@ Plan: `PLAN.md`. Status values: todo · doing · done · blocked. Each milestone
 |---|---|---|
 | Builder subagents running at once | 2 | 1 (M4) |
 | Builder spawns, whole build | 10 | 3 (M4: the two review pages; M5: two component builders, one fix round on one of them) |
-| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round; M4: 1, 1 fix round; M5: 1, 1 fix round |
-| Eval runs | 12 (+6 retry) | 0 |
+| Verifiers per milestone | 1 (+2 fix rounds) | M2: 1, 1 fix round; M3: 1, 1 fix round; M4: 1, 1 fix round; M5: 1, 1 fix round; M6: 1, 1 fix round |
+| Eval runs | 12 (+6 retry) | 13 (M6: 12 trigger arms + 1 output run) |
 
 ## M0 · Bootstrap — done
 | Task | Status |
@@ -124,20 +124,32 @@ Carry into M6+:
 - `--check` enforces DESIGN.md heading numbers, not titles; skills cite build-record ids (D…, P…) a plugin user doesn't have (verifier, low).
 - Budget left: 7 builder spawns.
 
-## M6 · Verification — todo
+## M6 · Verification — done
 | Task | Status |
 |---|---|
-| Verifier agent with Flutter criteria | todo |
-| Token-drift and no-Material checks, a11y guideline tests | todo |
-| Visual review Artifact | todo |
-| CI workflow (very_good_workflows) | todo |
-| Trigger/output evals (`claude plugin eval`) | todo |
-| Template fix first: `BrandInteractive` stays focusable after an enabled → disabled rebuild (P-33), with a regression test; update the reference repo to match | todo |
-| Structured `api` field in `component.schema.json`, checked by `checkComponents` and the verifier (D32) | todo |
-| Template barrel imports inside `lib/` (P-33); a golden strategy for `EditableText` text color (alchemist draws it black) | todo |
-| Visual review: fernhill's dark elevated card is surface on surface with an invisible shadow (fixture token question, P-33) | todo |
+| Verifier agent with Flutter criteria (`agents/verifier.md`) and the `flutter-verify` skill (Phase 5) | done (D44) |
+| Token-drift and no-Material checks (`check:drift`: generated files, literals in widgets, barrel imports), a11y guideline sweep over the catalog | done (D42, D43) |
+| Visual review Artifact (`review:visual`, page, `review:visual:apply`) with the invisible-container check | done (D44) |
+| CI workflow (very_good_workflows) in the template | done (D46; not yet run on GitHub) |
+| Trigger/output evals (`claude plugin eval`) | done (D47) |
+| Template fix first: `BrandInteractive` stays focusable after an enabled → disabled rebuild (P-33), with a regression test; update the reference repo to match | done (D41, P-35) |
+| Structured `api` field in `component.schema.json`, checked by `checkComponents` and the verifier (D32) | done (D39; `check:api`, `--require-all` coverage) |
+| Template barrel imports inside `lib/` (P-33); a golden strategy for `EditableText` text color (alchemist draws it black) | done (D42, D40) |
+| Visual review: fernhill's dark elevated card is surface on surface with an invisible shadow (fixture token question, P-33) | done (D45: `surface-raised` role) |
+| Widgetbook web build in verify (carried from M2) | done (generated `verify` and `npm test`) |
 
 **Gate:** whole-build verifier PASS.
+
+**Evals** (2026-11-25, `claude plugin eval`, results local and git-ignored under `evals/results/`): trigger suite, 6 cases × 1 run per arm (with and without the plugin; `--runs 1` overrides the default 3 to stay in budget): **6/6 pass** with the plugin, the 4 positive cases fire nothing without it (mean Δ 0.67), the 2 negatives fire none of our skills; $1.67. `output-verify`, 1 run, `--scaffold`: **6/6 graders** (skill loaded, FAIL report naming the card's raw `12` and the button's `expand` default, neither file changed); $0.47. Eval runs used: 13 of 12 (+6 retry) counting each arm.
+
+**Gate result: PASS** (2026-11-25). `npm run verify` from the repo root: validate ok, leak-check clean (335 files, generic checks only: no `.leak-terms` in this worktree), then all 36 steps: every earlier suite, plus repo checks 10/10 (token drift, literals, barrel imports, api parser and coverage), plugin structure 4/4, visual review 8/8 (platform render, invisible-container check, page in Chromium, apply round trip, hostile input), the rebuild gate, and pub get / analyze / test for the reference repo (86 package + 29 catalog tests, including the a11y sweep's self-test and 28 sweep cases) and both scaffolds, each now also building its Widgetbook for the web. Evals above. Verifier (fresh context): FAIL on the first pass (the sweep's tap-target checks never ran, P-42; holes in drift, the api parser and apply-visual, a self-contradicting verifier instruction, P-43); fix round 1, then PASS on every item, with a scratch-copy probe (a 20px target planted in the card use-case fails 8 sweep cases) and the verifier's 16 parser variants rerun.
+
+Carry into M7+:
+- Owner decisions settled 2026-11-25: D45 (a `surface-raised` role), D46 (coverage 80, Flutter 3.47.x), D42 (strict number rule kept). The CI workflow has never run on GitHub (M7).
+- The CI workflow's first real run is M7's live run (Phase 6 now watches it).
+- Known lexical limits of `check:drift` (verifier notes, low): hex inside strings, `ElasticOutCurve()`-style curve constructors, a barrel `export`; api defaults compare as text (`const <K, V>{}` vs `const {}`).
+- No trigger evals yet for flutter-research and flutter-synthesize; eval results are local only.
+- leak-check runs generic checks only until the owner adds a `.leak-terms` file.
 
 ## M7 · Live run — todo
 | Task | Status |

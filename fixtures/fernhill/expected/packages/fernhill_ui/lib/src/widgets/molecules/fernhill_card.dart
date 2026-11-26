@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 /// The surface treatment of a [FernhillCard].
 enum FernhillCardVariant {
-  /// `color.surface` with `elevation.card`.
+  /// `color.surface-raised` with `elevation.card`.
   elevated,
 
   /// `color.surface-container`, flat.
@@ -57,9 +57,11 @@ class FernhillCard extends StatelessWidget {
     final c = theme.colors;
     final radius = BorderRadius.all(Radius.circular(theme.radii.container));
     final decoration = BoxDecoration(
-      color: variant == FernhillCardVariant.filled
-          ? c.surfaceContainer
-          : c.surface,
+      color: switch (variant) {
+        FernhillCardVariant.elevated => c.surfaceRaised,
+        FernhillCardVariant.filled => c.surfaceContainer,
+        FernhillCardVariant.outlined => c.surface,
+      },
       borderRadius: radius,
       boxShadow: variant == FernhillCardVariant.elevated
           ? theme.elevation.card

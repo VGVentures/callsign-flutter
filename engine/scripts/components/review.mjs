@@ -73,7 +73,7 @@ export async function buildComponentReview(root) {
     const cited = [...new Set([...(c.evidence ?? []), ...Object.values(c.variants ?? {}).flatMap((v) => v.evidence ?? []), ...Object.values(c.sizes ?? {}).flatMap((s) => s.evidence ?? [])])];
     components.push({
       id, order: order++, name: c.name, className: `${pascal(brand.id)}${c.name}`, type: c.type, tier: c.tier, status: c.status, description: c.description,
-      anatomy: c.anatomy, states: c.states, foundation: c.foundation, semantics: c.semantics, behavior: c.behavior ?? [], rules: c.rules ?? [], translations: c.translations ?? [],
+      anatomy: c.anatomy, states: c.states, foundation: c.foundation, semantics: c.semantics, api: c.api ?? [], behavior: c.behavior ?? [], rules: c.rules ?? [], translations: c.translations ?? [],
       variants: Object.entries(c.variants ?? {}).map(([v, x]) => ({ id: v, description: x.description, derived: !!x.derived, evidence: x.evidence ?? [] })),
       sizes: Object.entries(c.sizes ?? {}).map(([s, x]) => ({ id: s, description: x.description ?? '', evidence: x.evidence ?? [] })),
       defaults: c.defaults, rows: specRows(c),

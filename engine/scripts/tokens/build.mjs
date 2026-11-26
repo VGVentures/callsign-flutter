@@ -16,7 +16,8 @@ const keysOf = (o) => Object.keys(o ?? {}).filter((k) => !k.startsWith('$'));
 
 // ---- contrast
 
-// Text pairs every brand has (D08 roles), plus any extra on-<role> / <role> pair the brand defines.
+// Text pairs every brand has (D08 roles), plus any extra on-<role> / <role> pair the brand defines, and on-surface on
+// any extra surface-<name> role (a raised or tinted surface keeps the page's text color).
 const TEXT_PAIRS = [
   ['on-surface', 'surface'], ['on-surface', 'surface-container'], ['on-surface', 'surface-container-high'],
   ['on-surface-muted', 'surface'], ['on-primary', 'primary'], ['on-secondary', 'secondary'], ['on-error', 'error'],
@@ -32,8 +33,10 @@ export function contrastReport(T) {
   for (const [id, tree] of Object.entries(themes)) {
     const color = (k) => follow(tree, tree.semantic.color[k].$value).value;
     const roles = keysOf(tree.semantic.color);
-    const extra = roles.filter((k) => k.startsWith('on-') && roles.includes(k.slice(3))).map((k) => [k, k.slice(3)])
-      .filter(([f, b]) => !TEXT_PAIRS.some(([x, y]) => x === f && y === b));
+    const extra = [
+      ...roles.filter((k) => k.startsWith('on-') && roles.includes(k.slice(3))).map((k) => [k, k.slice(3)]),
+      ...roles.filter((k) => k.startsWith('surface-') && !roles.includes(`on-${k}`)).map((k) => ['on-surface', k]),
+    ].filter(([f, b]) => !TEXT_PAIRS.some(([x, y]) => x === f && y === b));
     const pair = (fg, bg, kind, min, fgHex = color(fg), bgHex = color(bg), why) => {
       const ratio = contrast(fgHex, bgHex);
       const pass = kind === 'forbidden' ? true : ratio >= min;

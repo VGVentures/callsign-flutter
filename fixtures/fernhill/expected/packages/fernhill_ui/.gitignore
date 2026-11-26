@@ -42,3 +42,7 @@ app.*.map.json
 
 # Test related
 coverage
+# Platform goldens: rendered for the visual review only, never committed
+**/goldens/macos/
+**/goldens/linux/
+**/goldens/windows/

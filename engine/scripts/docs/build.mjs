@@ -17,7 +17,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { leaves, makeResolver, themeIds, REF } from '../lib/tokens.mjs';
 import { contrastReport } from '../tokens/build.mjs';
-import { validate } from '../lib/schema.mjs';
+import { validate, enumDefault } from '../lib/schema.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const exists = (p) => access(p).then(() => true, () => false);
@@ -248,13 +248,16 @@ export function skillFiles(repo) {
   for (const [id, s] of specs) {
     const cls = `${vars.Brand}${s.name}`;
     comp.push(`## ${cls}${built[id] ? '' : ' (specified, not built yet)'}`, '', s.description, '');
-    const api = (s.behavior ?? []).find((b) => b.startsWith('API:'));
-    if (api) comp.push(`- **Constructor:** ${api.slice(4).trim()}`);
+    if (s.api?.length) {
+      const sig = s.api.map((p) => `  ${p.required ? 'required ' : ''}${p.type} ${p.name}${p.default !== undefined ? ` = ${enumDefault(p.type.replace(/\?$/, ''), p.default)}` : ''},`);
+      comp.push('```dart', `${cls}({`, ...sig, '  Key? key,', '})', '```', '');
+      for (const p of s.api.filter((x) => x.description)) comp.push(`- \`${p.name}\`: ${p.description}`);
+    }
     const variants = Object.keys(s.variants);
     if (variants.length > 1) comp.push(`- **Variants** (\`${cls}Variant\`): ${variants.map((v) => `\`${v}\`${s.variants[v].description ? ` (${s.variants[v].description.replace(/\.$/, '')})` : ''}`).join(', ')}. Default \`${s.defaults?.variant ?? variants[0]}\`.`);
     if (s.sizes) comp.push(`- **Sizes** (\`${cls}Size\`): ${Object.keys(s.sizes).map((k) => `\`${k}\``).join(', ')}. Default \`${s.defaults?.size ?? Object.keys(s.sizes)[0]}\`.`);
     comp.push(`- **States:** ${s.states.join(', ') || 'none'}.`);
-    for (const b of (s.behavior ?? []).filter((x) => !x.startsWith('API:'))) comp.push(`- ${b}`);
+    for (const b of s.behavior ?? []) comp.push(`- ${b}`);
     if (s.semantics) comp.push(`- **Semantics:** ${s.semantics.role}, labelled by ${s.semantics.label ?? 'its text'}.${(s.semantics.notes ?? []).map((n) => ` ${n}`).join('')}`);
     comp.push('');
   }

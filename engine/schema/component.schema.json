@@ -91,9 +91,21 @@
         "tokens": { "$ref": "#/$defs/tokenMap" }
       }
     },
+    "param": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "description": "Parameter name, camelCase." },
+        "type": { "type": "string", "minLength": 1, "description": "Dart type as the field declares it: String, VoidCallback?, Iterable<String>?, <Brand><Name>Variant." },
+        "required": { "type": "boolean", "description": "A required named parameter. It may still be nullable: a button's onPressed is required and VoidCallback?." },
+        "default": { "type": "string", "minLength": 1, "description": "The default as a Dart expression (false, 1, TextCapitalization.none); an enum value may be its bare name (primary). Never on a required parameter." },
+        "description": { "type": "string" }
+      }
+    },
     "component": {
       "type": "object",
-      "required": ["type", "tier", "name", "status", "description", "evidence", "anatomy", "states", "foundation", "tokens", "variants", "defaults", "semantics"],
+      "required": ["type", "tier", "name", "status", "description", "evidence", "anatomy", "states", "foundation", "tokens", "variants", "defaults", "semantics", "api"],
       "additionalProperties": false,
       "properties": {
         "type": { "$ref": "#/$defs/id", "description": "The evidence component type (button, text-field...). Several specs may share a type only with distinct ids." },
@@ -149,7 +161,13 @@
             "notes": { "type": "array", "items": { "type": "string" } }
           }
         },
-        "behavior": { "type": "array", "items": { "type": "string" }, "description": "API and behavior the widget must have, in plain sentences (disabled when onPressed is null...)." },
+        "api": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/param" },
+          "description": "The widget's constructor in parameter order; super.key is implied and comes last (D39). Builders write exactly this constructor and scripts/checks/api.mjs compares it with the built widget. Two or more variants need a variant parameter and sizes a size parameter, defaulting to defaults.variant and defaults.size; a control with hover, focus or pressed states needs a nullable statesController."
+        },
+        "behavior": { "type": "array", "items": { "type": "string" }, "description": "Behavior the widget must have that tokens can't say, in plain sentences (disabled when onPressed is null, padding compensation, dimming scope...). The constructor is in api, not here." },
         "rules": { "type": "array", "items": { "type": "string" }, "description": "Brand rules for this component, each citing a $extensions.rules key or evidence." },
         "translations": { "type": "array", "items": { "type": "string" }, "description": "Web-to-app translations made (hover kept for pointer devices only, px to logical pixels...): each also a decision." },
         "review": {

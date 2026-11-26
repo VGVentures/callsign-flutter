@@ -27,8 +27,8 @@ test('the reference widgets pass the gate; a wrong radius in the button fails on
   // A builder that turns CI goldens off in the test setup must not slip through: check restores the template setup.
   const config = join(OUT, 'packages/fernhill_ui/test/flutter_test_config.dart');
   const cfg = await readFile(config, 'utf8');
-  assert.match(cfg, /platformGoldensConfig: PlatformGoldensConfig\(enabled: false\),/);
-  await writeFile(config, cfg.replace('platformGoldensConfig: PlatformGoldensConfig(enabled: false),', 'platformGoldensConfig: PlatformGoldensConfig(enabled: false),\n      ciGoldensConfig: CiGoldensConfig(enabled: false),'));
+  assert.match(cfg, /ciGoldensConfig: CiGoldensConfig\(enabled: !_platformGoldens\),/);
+  await writeFile(config, cfg.replace('CiGoldensConfig(enabled: !_platformGoldens)', 'CiGoldensConfig(enabled: false)'));
   const bad = await check(OUT, { log: quiet, work: join(ROOT, 'out/test/rebuild-gate-check') });
   assert.equal(bad.ok, false);
   assert.ok(bad.goldens['fernhill_button_golden_test.dart'].failed.length > 0, 'button goldens must fail');

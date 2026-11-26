@@ -20,9 +20,9 @@ Template files (`lib/src/theme/`, `lib/src/foundation/`, `test/helpers/`, the ca
 Order: widgets (one builder per family, at most `caps.componentBuilders` at once), then `npm run docs` (seeds gaps, renders DESIGN.md and the skill), then prose, then `npm run docs -- --check` and `npm run verify`.
 
 ## Rules
-- **The spec is the contract.** Read `components/components.json` only, never `research/`. Build exactly the spec's variants, sizes, states, parts and `behavior` lines (the `API:` line is the constructor). If the spec can't be built as written (a missing token, two lines that contradict), stop and report it; don't invent a value.
+- **The spec is the contract.** Read `components/components.json` only, never `research/`. Build exactly the spec's variants, sizes, states, parts, `api` (the constructor) and `behavior` lines. If the spec can't be built as written (a missing token, two lines that contradict), stop and report it; don't invent a value.
 - **No Material, no Cupertino.** Import `package:flutter/widgets.dart` (and `services.dart` when needed) only.
-- **Tokens only.** Every design value comes from `BrandTheme.of(context)`: no hex, `Color(…)`, raw doubles for sizes or paddings, `Duration`s or `Curve`s in widgets. Layout facts that are not design values (`0`, `1` flex, `double.infinity`) are fine.
+- **Tokens only.** Every design value comes from `BrandTheme.of(context)`: no hex, `Color(…)`, raw doubles for sizes or paddings, `Duration`s or `Curve`s in widgets. Layout facts that are not design values (`0`, `1` flex, `double.infinity`) are fine; any other number that is not a design value ends its line with `// drift-ok: <reason>`. `npm run check:drift` enforces this.
 - **Foundation, not copies.** Hover/press/focus feedback is `StateLayer`, the keyboard ring is `FocusRing`, interaction is `BrandInteractive`, disabled dims colors with `dimIfDisabled` (never `Opacity`), small controls use `BrandTapTarget`, overlays use `showBrandDialog`/`showBrandSheet`/`BrandToastHost`. Never reimplement them.
 - **Every control takes a `WidgetStatesController? statesController`** so goldens and the catalog can force states (D12).
 - **Prose:** no brand values in prose, no `TODO`/`TBD`/lorem ipsum anywhere that ships.

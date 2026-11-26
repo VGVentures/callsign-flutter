@@ -11,6 +11,7 @@ final class BrandColors {
     required this.surface,
     required this.surfaceContainer,
     required this.surfaceContainerHigh,
+    required this.surfaceRaised,
     required this.onSurface,
     required this.onSurfaceMuted,
     required this.outline,
@@ -35,6 +36,7 @@ final class BrandColors {
     surface: BrandPalette.cream100,
     surfaceContainer: BrandPalette.cream200,
     surfaceContainerHigh: BrandPalette.cream300,
+    surfaceRaised: BrandPalette.cream100,
     onSurface: BrandPalette.roast900,
     onSurfaceMuted: BrandPalette.roast700,
     outline: BrandPalette.roast500,
@@ -59,6 +61,7 @@ final class BrandColors {
     surface: BrandPalette.roast900,
     surfaceContainer: BrandPalette.roast700,
     surfaceContainerHigh: BrandPalette.roast500,
+    surfaceRaised: BrandPalette.roast700,
     onSurface: BrandPalette.cream100,
     onSurfaceMuted: BrandPalette.cream300,
     outline: BrandPalette.cream300,
@@ -87,6 +90,9 @@ final class BrandColors {
 
   /// `semantic.color.surface-container-high`
   final Color surfaceContainerHigh;
+
+  /// `semantic.color.surface-raised`
+  final Color surfaceRaised;
 
   /// `semantic.color.on-surface`
   final Color onSurface;
@@ -156,6 +162,7 @@ final class BrandColors {
         other.surfaceContainerHigh,
         t,
       )!,
+      surfaceRaised: Color.lerp(surfaceRaised, other.surfaceRaised, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
       onSurfaceMuted: Color.lerp(onSurfaceMuted, other.onSurfaceMuted, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
@@ -184,6 +191,7 @@ final class BrandColors {
           other.surface == surface &&
           other.surfaceContainer == surfaceContainer &&
           other.surfaceContainerHigh == surfaceContainerHigh &&
+          other.surfaceRaised == surfaceRaised &&
           other.onSurface == onSurface &&
           other.onSurfaceMuted == onSurfaceMuted &&
           other.outline == outline &&
@@ -208,6 +216,7 @@ final class BrandColors {
     surface,
     surfaceContainer,
     surfaceContainerHigh,
+    surfaceRaised,
     onSurface,
     onSurfaceMuted,
     outline,

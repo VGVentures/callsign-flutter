@@ -1,0 +1,68 @@
+# TEMPLATE (callsign-flutter). The same checks as `npm run verify`, on every pull request and push to main.
+# The Flutter jobs use very_good_workflows; the engine checks (tokens, drift, no Material, spec api, docs) run on Node.
+name: ci
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  engine:
+    name: engine checks (tokens, drift, no Material, api, docs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.x
+      - run: npm install --no-audit --no-fund
+      - run: npm run validate
+      - run: npm run check:drift
+      - run: npm run tokens -- --strict
+      - run: npm run check:no-material
+      - run: node scripts/checks/api.mjs --require-all
+      - run: npm run docs:check
+
+  package:
+    name: {{package}}
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    with:
+      flutter_channel: stable
+      flutter_version: 3.47.x
+      working_directory: packages/{{package}}
+      # Goldens resolve their files next to each test; the optimizer bundles every test into one file.
+      test_optimization: false
+      min_coverage: 80
+
+  widgetbook:
+    name: widgetbook
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    with:
+      flutter_channel: stable
+      flutter_version: 3.47.x
+      working_directory: apps/widgetbook
+      test_optimization: false
+      min_coverage: 0
+
+  catalog-web:
+    name: widgetbook web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.x
+      - run: flutter pub get
+      - run: flutter build web
+        working-directory: apps/widgetbook

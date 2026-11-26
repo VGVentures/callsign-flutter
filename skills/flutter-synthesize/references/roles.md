@@ -7,6 +7,7 @@ The required keys are the foundation contract (D08, D17): template code reads th
 |---|---|---|
 | `surface` | page background | white, flagged |
 | `surface-container`, `surface-container-high` | cards, sections, inputs on the page, in rising contrast | two steps of the surface hue toward `on-surface` |
+| `surface-raised` (optional) | a shadowed card or sheet on the page | `surface` in light; in dark, where shadows don't show, a `surface-container` step |
 | `on-surface`, `on-surface-muted` | body text, secondary text | the darkest/second-darkest neutral |
 | `outline`, `outline-muted` | input borders (3:1 on surface), dividers and card borders | from the neutral scale |
 | `primary`, `on-primary` | the primary button fill seen most, and its text | — (never derive a brand color) |
@@ -15,7 +16,7 @@ The required keys are the foundation contract (D08, D17): template code reads th
 | `error`, `success`, `warning`, `info` + `on-*` | status colors in forms, toasts, badges | a status hue from the palette, flagged; `on-*` must pass 4.5:1 |
 | `scrim` | a dialog or menu backdrop | black, flagged |
 
-Every `on-<role>` / `<role>` pair is a required 4.5:1 text pair; focus-ring, outline, primary and error need 3:1 against `surface` (advisory, D16).
+Every `on-<role>` / `<role>` pair, and `on-surface` on any extra `surface-<name>`, is a required 4.5:1 text pair; focus-ring, outline, primary and error need 3:1 against `surface` (advisory, D16).
 
 ## State layers (`semantic.state`), opacities into `core.opacity`
 `hover`, `pressed`, `focus`: the overlay of the content color that replaces Material ink. Read them from component evidence: a hover that is the content color at an alpha (an `#RRGGBBAA` whose alpha is 1F = 12%) gives the opacity directly; a hover that is a darker fill is a translation (record the observed color, use the nearest opacity, `Confirm? yes`). `disabled`: the dim factor (D12); `selection`: the text-selection highlight; `scrim`: the backdrop opacity. Without evidence derive 0.08 / 0.12 / 0.12 / 0.38 / 0.38 / 0.5 and flag them.

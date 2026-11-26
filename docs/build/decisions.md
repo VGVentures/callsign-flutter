@@ -260,6 +260,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** the M5 gate runs the reference's golden tests against rebuilt widgets, so the constructor is part of what must match, and builders never see the reference. A prose line needed no schema change before the gate.
 - **Cost to change:** low now (three fixture specs, one reference line); medium after real runs produce specs.
 - **Confirm?** no (owner confirmed 2026-11-25: keep the prose line for M5; add a structured `api` field in M6 alongside the verifier)
+- **Superseded** in M6 by D39: the `API:` line is gone; `api` is a required structured field.
 
 ### D33 · The M5 gate runs the reference repo's own tests against rebuilt widgets
 - **Phase:** M5
@@ -300,6 +301,7 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** M6 owns the verifier; the command should not name an agent that does not exist without saying what happens meanwhile.
 - **Cost to change:** low.
 - **Confirm?** no
+- **Superseded** in M6: `agents/verifier.md` and `skills/flutter-verify` exist (D44); Phase 5 loads the skill.
 
 ### D38 · M1's text field keeps a constant inset; the reference was wrong, not the rebuild
 - **Phase:** M5 (gate)
@@ -308,3 +310,75 @@ One entry per decision. The end-of-build review doc is generated from this file.
 - **Why:** the builder implemented the spec's intent from the spec alone (P-32); the reference must match its spec for the gate to mean anything.
 - **Cost to change:** low.
 - **Confirm?** no (owner approved 2026-11-25)
+
+### D39 · Component specs carry a structured `api`; a script compares it with the built widget
+- **Phase:** M6
+- **Decision:** `component.schema.json` requires `api`: the constructor in parameter order, each `{ name, type, required?, default?, description? }` (`super.key` implied, last). `checkComponents` refuses duplicates, a `key` parameter, a required parameter with a default, an optional non-nullable one without a default, and enforces three contract rules: two or more variants need `variant` (type `<Brand><Name>Variant`, default `defaults.variant`), sizes need `size` likewise, and a control with hover, focus or pressed needs `statesController` (`WidgetStatesController?`). An enum default may be bare (`primary`), dotted or qualified. `engine/scripts/checks/api.mjs` (`npm run check:api`, in the generated `verify`) parses each widget's unnamed constructor and fields and reports order, required, type and default differences, missing or extra parameters, `super.key` not last, and a widget missing from the barrel; `--require-all` also fails on unbuilt specs and on a built spec without a behavior test, a golden test, a CI golden per theme or a Widgetbook use-case. The fixture specs' `API:` lines moved into `api`; DESIGN.md's skill reference renders `api` as a Dart signature; the component review page shows it.
+- **Alternatives:** keep the prose line and have the verifier read it (no mechanical check; D32's interim); parse Dart with the analyzer (a Dart dependency in a Node engine).
+- **Why:** M5's gate showed the constructor is part of what must match (P-30); a structured field is checkable both ways, before builders run and after.
+- **Cost to change:** low.
+- **Confirm?** no (owner asked for it, D32)
+
+### D40 · Input text color is tested, not golden-checked; the visual review renders platform goldens
+- **Phase:** M6
+- **Decision:** alchemist's CI renderer draws `EditableText` text as black blocks whatever its color (P-33), so CI goldens can't show input text color or its dimming. Every text input's behavior test asserts `EditableText.style.color` in both themes, enabled and dimmed when disabled (`references/testing.md`; M1's text field gained the test). The template's `flutter_test_config.dart` switches to platform goldens under `--dart-define=CALLSIGN_PLATFORM_GOLDENS=true`, which draw the real colors; they are git-ignored (`goldens/{macos,linux,windows}/`) and used only by the visual review. Committed goldens stay CI-only (D12).
+- **Alternatives:** commit platform goldens (they differ per machine); patch alchemist's text rendering; drop the input from goldens.
+- **Why:** a test asserts the exact token; the platform render lets a person see it.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D41 · `BrandInteractive` sets its own focus semantics
+- **Phase:** M6 (template fix, P-33)
+- **Decision:** `BrandInteractive` turns off the detector's focus semantics (`includeFocusSemantics: false`) and sets `focusable`, `focused` and `onFocus` on its own `Semantics` node from `onPressed` and `onFocusChange`, owning a `FocusNode` when none is passed. Flutter's `Focus` updates its semantics a frame after `canRequestFocus` changes, so a control disabled by a rebuild was announced as focusable (with a focus action) until something else scheduled a frame. iOS gets no focus action, as `Focus` does. Regression tests: enabled → disabled twice, and the semantics focus action.
+- **Alternatives:** a post-frame `setState` (still one frame wrong); `ExcludeFocus` around the detector (same lag).
+- **Why:** screen readers read the tree in the frame it is built.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D42 · Drift checks: generated files, literals in widgets, barrel imports
+- **Phase:** M6
+- **Decision:** `engine/scripts/checks/drift.mjs` (`npm run check:drift`, before `npm run tokens` in the generated `verify`, which would otherwise overwrite the evidence): (1) every `lib/src/tokens/*.g.dart` and `tokens/contrast.json` equals what tokens.json produces (missing, extra and edited files fail); (2) under `lib/src/widgets/`, outside comments and strings (string interpolations count as code): no `Color(…)`/`Color.from…`, no `0x…` hex of any length, no `Colors.`, no `FontWeight.wN`/`bold`/`normal`, `fontFamily:` or `Curves.*`, and **no number other than 0 and 1**; a number that is not a design value ends its line with a real comment `// drift-ok: <reason>`, which excuses numbers only; (3) nothing under `lib/` imports the package barrel, by `package:` or relative URI. The template's three barrel imports (doc links) were removed (P-33).
+- **Alternatives:** flag numbers only in known design contexts (`EdgeInsets`, `BorderRadius`, `SizedBox`…), which misses a `const gap = 12` and every new API; a custom analyzer lint (a Dart package to maintain).
+- **Why:** CLAUDE.md's "tokens only in widgets" was a grep in a prompt; now it fails the build. The strict number rule with a reasoned escape is simple and catches values that context-based rules miss; M1's widgets pass it unchanged. It is a lexical check, not an analyzer: a design value computed from non-literal arithmetic, or a literal hidden in another file the widget imports from outside `widgets/`, gets past it (the verifier reads the widgets too).
+- **Cost to change:** low.
+- **Confirm?** no (confirmed by the owner 2026-11-25: keep the strict number rule with the `drift-ok` escape)
+
+### D43 · The catalog runs an accessibility sweep over every use-case
+- **Phase:** M6
+- **Decision:** template `apps/widgetbook/test/catalog_a11y_test.dart` pumps every atom and molecule use-case (knobs at their initial values, a `WidgetbookScope` around `BrandApp`) in each theme the brand has and at text scale 1.0 and 2.0, and requires `textContrastGuideline`, `androidTapTargetGuideline`, `iOSTapTargetGuideline` and `labeledTapTargetGuideline`. Use-cases are centered with no scroll view: Flutter's tap-target guidelines skip targets inside a scrollable, which hid every size failure in the first version (verifier round 1, P-42). A self-test pumps a 20px target and faint text through the same helper and requires both size guidelines and the contrast guideline to fail, so the sweep proves it can fail on every run (and a brand with no widgets still runs one test). Fernhill's 7 use-cases give 28 cases, all passing.
+- **Alternatives:** rely on each widget's own guideline test (misses what a use-case composes, and a builder can skip it); run guidelines inside the full Widgetbook shell (its own Material chrome would be checked too).
+- **Why:** one template test covers every component a builder adds, with no builder action.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D44 · Phase 5 is a skill: checks, verifier agent, visual review
+- **Phase:** M6
+- **Decision:** `skills/flutter-verify` runs Phase 5: mechanical checks (`api.mjs --require-all`, `npm run verify`, `npm run docs:check`), one `verifier` agent (`agents/verifier.md`, sonnet, read-only, Flutter criteria per phase) with only the repo path and phase, then the visual review Artifact (`assets/visual-review.html`, db + user + assets). `engine/scripts/review/visual.mjs` renders platform goldens and pairs each spec's goldens (by their fixed names) with its cited evidence crops, and raises findings: unbuilt widget, missing CI or size golden, missing text-scale golden, and a container that disappears into the page (page-surface background, no border, and every shadow under 1.1:1 against the surface when blended). `apply-visual.mjs` turns `fix` into `.forge/visual-fixes.json` for one fix round and `gap` into an authored gap (updated in place on rerun); untrusted input is refused (unknown ids and decisions, fix or gap without a note). The generated `verify` also builds the catalog for the web (PLAN.md).
+- **Alternatives:** keep Phase 5 inline in the command (D37); compare goldens with crops by pixels (different renderers, sizes and fonts).
+- **Why:** the command stays a skeleton; the verifier never sees the builder's conclusions; a person judges the look, the script finds what a person would miss.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D45 · Fernhill's elevated card reads a `surface-raised` role
+- **Phase:** M6
+- **Decision:** (owner, 2026-11-25) fernhill gets an extra semantic color `surface-raised`: `surface` (cream 100) in light, where the card shadow shows, and `surface-container` (roast 700) in dark, where it does not; listed in `$extensions.forge.derived`. The card spec's elevated variant and `FernhillCard` read it; only the dark card golden moved. The token build now also checks `on-surface` against any extra `surface-<name>` role (4.5:1 required), and `flutter-synthesize`'s roles reference lists the role as optional. The visual review's container check keeps its regression case by planting the old spec in `test/visual-review.test.mjs` (P-33).
+- **Alternatives:** a dark-only outline on the elevated card; keep it invisible and let generated repos record such cases as gaps.
+- **Why:** a shadow is how the light theme raises a card; dark needs a tonal step instead, and a role keeps that a token decision rather than a widget branch.
+- **Cost to change:** low.
+- **Confirm?** no
+
+### D46 · CI: very_good_workflows for Flutter, a Node job for the engine checks
+- **Phase:** M6
+- **Decision:** template `.github/workflows/ci.yaml` on pull requests and pushes to main: an `engine` job (Node 22 + Flutter: validate, `check:drift`, strict tokens, no Material, `api.mjs --require-all`, `docs:check`); `VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1` for `packages/<pkg>` (`min_coverage: 80`) and `apps/widgetbook` (`min_coverage: 0`), both with `test_optimization: false` (the optimizer moves every test into one file and golden paths are relative to each test); a Widgetbook web build job. Flutter pinned to `3.47.x` (the template needs Dart 3.13 for `const new`).
+- **Alternatives:** one hand-written job running `npm run verify` (not Very Good's standard workflow, D04); `min_coverage: 100` (M1 has 100%, but builders' widgets are not held to it yet).
+- **Why:** the owner asked for very_good_workflows; the engine checks have no Flutter workflow equivalent.
+- **Cost to change:** low.
+- **Confirm?** no (confirmed by the owner 2026-11-25: `min_coverage: 80` and the `3.47.x` pin; the workflow has not run on GitHub yet, which is M7's live run)
+
+### D47 · Evals: six trigger cases and one seeded output case
+- **Phase:** M6
+- **Decision:** `evals/`: trigger cases for the command, `flutter-components`, `flutter-author` and `flutter-verify`; two negatives (a Material app bug fix, a web style guide) that must fire nothing of ours; `output-verify` seeds a built fernhill repo with a raw `12` in the card and a spec `api` default that no longer matches the button (`scripts/eval-seed.mjs built`), and requires a FAIL report naming both, with neither file changed. `test/plugin.test.mjs` checks the suite's structure. No trigger cases for research and synthesis yet (eval budget).
+- **Alternatives:** an output case per phase as brand-forge has (each costs a long agent run).
+- **Why:** Phase 5 is new in M6 and the one most likely to "helpfully" fix what it should report.
+- **Cost to change:** low.
+- **Confirm?** no

@@ -138,6 +138,37 @@ export const COMPONENT_PROPERTIES = {
   radius: 'radius', 'border-width': 'border-width', elevation: 'elevation', opacity: 'state',
   duration: 'motion', easing: 'motion',
 };
+// The structured constructor (D39). Builders write exactly this; scripts/checks/api.mjs compares it with the widget.
+export const pascal = (id) => String(id).split(/[-_\s]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+export const enumDefault = (type, value) => (/^[a-z]\w*$/.test(value) && /^[A-Z]\w*$/.test(type) && !['true', 'false', 'null'].includes(value) ? `${type}.${value}` : value.replace(/^\.(?=[a-z])/, `${type}.`));
+function checkApi(c, at, brand, errors) {
+  const api = c.api ?? [];
+  const seen = new Set();
+  for (const [i, p] of api.entries()) {
+    const pat = `${at}.api[${i}]`;
+    if (seen.has(p.name)) errors.push(`${pat}: duplicate parameter "${p.name}"`);
+    seen.add(p.name);
+    if (p.name === 'key') errors.push(`${pat}: key is implied (super.key comes last); leave it out`);
+    if (p.required && p.default !== undefined) errors.push(`${pat}: "${p.name}" is required and has a default`);
+    if (!p.required && p.default === undefined && !/\?$/.test(p.type ?? '')) errors.push(`${pat}: "${p.name}" is optional, not nullable (${p.type}) and has no default`);
+  }
+  const param = (n) => api.find((p) => p.name === n);
+  const cls = `${pascal(brand)}${c.name}`;
+  const expect = (name, type, value) => {
+    const p = param(name);
+    if (!p) { errors.push(`${at}.api: needs a "${name}" parameter (${type}, default ${value})`); return; }
+    if (p.type !== type) errors.push(`${at}.api.${name}: type must be ${type}, got ${p.type}`);
+    if (p.default === undefined || enumDefault(type, p.default) !== `${type}.${value}`) errors.push(`${at}.api.${name}: default must be ${value} (defaults.${name})`);
+  };
+  if (Object.keys(c.variants ?? {}).length > 1 && c.defaults?.variant) expect('variant', `${cls}Variant`, c.defaults.variant);
+  if (Object.keys(c.sizes ?? {}).length > 1 && c.defaults?.size) expect('size', `${cls}Size`, c.defaults.size);
+  if ((c.states ?? []).some((s) => ['hover', 'focus', 'pressed'].includes(s))) {
+    const p = param('statesController');
+    if (!p) errors.push(`${at}.api: a control with hover, focus or pressed states needs a statesController parameter (WidgetStatesController?), which goldens use to force states`);
+    else if (p.type !== 'WidgetStatesController?') errors.push(`${at}.api.statesController: type must be WidgetStatesController?, got ${p.type}`);
+  }
+}
+
 export function checkComponents(spec, tokens, { evidence = null, redirects = {} } = {}) {
   const errors = [], warnings = [];
   const get = (path) => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), tokens);
@@ -201,6 +232,7 @@ export function checkComponents(spec, tokens, { evidence = null, redirects = {} 
     if (c.defaults && !own(c.variants, c.defaults.variant)) errors.push(`${at}.defaults.variant: "${c.defaults.variant}" is not a variant`);
     if (c.defaults?.size && !own(c.sizes, c.defaults.size)) errors.push(`${at}.defaults.size: "${c.defaults.size}" is not a size`);
     if (c.sizes && Object.keys(c.sizes).length && !c.defaults?.size) errors.push(`${at}.defaults.size: required when the component has sizes`);
+    checkApi(c, at, spec.brand, errors);
   }
   const gapTypes = new Set((spec.gaps ?? []).map((g) => g.type));
   for (const c of Object.values(spec.components ?? {})) if (gapTypes.has(c.type) && !(spec.gaps ?? []).find((g) => g.type === c.type)?.rejected) warnings.push(`gaps: "${c.type}" is both a spec and a gap`);

@@ -1,4 +1,3 @@
-import 'package:fernhill_ui/fernhill_ui.dart' show BrandApp;
 import 'package:fernhill_ui/src/foundation/icons.dart';
 import 'package:fernhill_ui/src/theme/brand_app.dart' show BrandApp;
 import 'package:fernhill_ui/src/theme/brand_theme.dart';

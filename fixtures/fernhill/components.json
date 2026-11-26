@@ -142,8 +142,56 @@
           "One semantics node for the whole button, tap-target padding included."
         ]
       },
+      "api": [
+        {
+          "name": "label",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "onPressed",
+          "type": "VoidCallback?",
+          "required": true,
+          "description": "Null disables the button."
+        },
+        {
+          "name": "variant",
+          "type": "FernhillButtonVariant",
+          "default": "primary"
+        },
+        {
+          "name": "size",
+          "type": "FernhillButtonSize",
+          "default": "medium"
+        },
+        {
+          "name": "leading",
+          "type": "Widget?"
+        },
+        {
+          "name": "trailing",
+          "type": "Widget?"
+        },
+        {
+          "name": "expand",
+          "type": "bool",
+          "default": "false"
+        },
+        {
+          "name": "statesController",
+          "type": "WidgetStatesController?"
+        },
+        {
+          "name": "focusNode",
+          "type": "FocusNode?"
+        },
+        {
+          "name": "autofocus",
+          "type": "bool",
+          "default": "false"
+        }
+      ],
       "behavior": [
-        "API: label (required String), onPressed (required, nullable VoidCallback), variant (default primary), size (default medium), leading (Widget?), trailing (Widget?), expand (default false), statesController, focusNode, autofocus (default false).",
         "Disabled when onPressed is null.",
         "Icons take the label's foreground and are sized to the label's unscaled line: iconSizeFor(label.text-style), with no text scaling applied to the icon (icons do not follow text scale yet; a foundation gap).",
         "expand fills the available width; otherwise the button hugs its content.",
@@ -273,8 +321,108 @@
           "The error line is a live region."
         ]
       },
+      "api": [
+        {
+          "name": "controller",
+          "type": "TextEditingController?"
+        },
+        {
+          "name": "focusNode",
+          "type": "FocusNode?"
+        },
+        {
+          "name": "label",
+          "type": "String?"
+        },
+        {
+          "name": "placeholder",
+          "type": "String?"
+        },
+        {
+          "name": "helperText",
+          "type": "String?"
+        },
+        {
+          "name": "errorText",
+          "type": "String?"
+        },
+        {
+          "name": "enabled",
+          "type": "bool",
+          "default": "true"
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "default": "false"
+        },
+        {
+          "name": "obscureText",
+          "type": "bool",
+          "default": "false"
+        },
+        {
+          "name": "autofocus",
+          "type": "bool",
+          "default": "false"
+        },
+        {
+          "name": "keyboardType",
+          "type": "TextInputType?"
+        },
+        {
+          "name": "textInputAction",
+          "type": "TextInputAction?"
+        },
+        {
+          "name": "textCapitalization",
+          "type": "TextCapitalization",
+          "default": "TextCapitalization.none"
+        },
+        {
+          "name": "autofillHints",
+          "type": "Iterable<String>?"
+        },
+        {
+          "name": "maxLines",
+          "type": "int?",
+          "default": "1",
+          "description": "1 whenever obscureText is true."
+        },
+        {
+          "name": "minLines",
+          "type": "int?"
+        },
+        {
+          "name": "maxLength",
+          "type": "int?"
+        },
+        {
+          "name": "onChanged",
+          "type": "ValueChanged<String>?"
+        },
+        {
+          "name": "onSubmitted",
+          "type": "ValueChanged<String>?"
+        },
+        {
+          "name": "onEditingComplete",
+          "type": "VoidCallback?"
+        },
+        {
+          "name": "prefix",
+          "type": "Widget?"
+        },
+        {
+          "name": "suffix",
+          "type": "Widget?"
+        },
+        {
+          "name": "statesController",
+          "type": "WidgetStatesController?"
+        }
+      ],
       "behavior": [
-        "API: controller, focusNode, label, placeholder, helperText, errorText, enabled (default true), readOnly, obscureText, autofocus, keyboardType, textInputAction, textCapitalization, autofillHints, maxLines (default 1; 1 when obscureText), minLines, maxLength, onChanged, onSubmitted, onEditingComplete, prefix, suffix, statesController.",
         "Built on EditableText with the brand text selection controls and context menu (foundation). The background cursor color is placeholder.foreground.",
         "A border takes no layout space (it paints over the box edge). In every state, inset the content by border-width.focus-ring plus field.padding-x across and field.padding-y down, so the box keeps its size and the text never moves when the border thickens.",
         "A non-null errorText puts the field in its error state and replaces the helper text. When focus and error are both active, error wins: states apply in the order listed in states.",
@@ -325,12 +473,12 @@
       },
       "variants": {
         "elevated": {
-          "description": "The surface color with the card shadow.",
+          "description": "The raised surface color with the card shadow (in dark, where a shadow does not show, the raised surface is a container step).",
           "evidence": [
             "component-590c3bdc"
           ],
           "tokens": {
-            "container.background": "{semantic.color.surface}",
+            "container.background": "{semantic.color.surface-raised}",
             "container.elevation": "{semantic.elevation.card}",
             "container.border-color": "none"
           }
@@ -367,8 +515,36 @@
           "A tappable card is a button for screen readers."
         ]
       },
+      "api": [
+        {
+          "name": "child",
+          "type": "Widget",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "FernhillCardVariant",
+          "default": "elevated"
+        },
+        {
+          "name": "onTap",
+          "type": "VoidCallback?",
+          "description": "Non-null makes the card tappable."
+        },
+        {
+          "name": "semanticLabel",
+          "type": "String?"
+        },
+        {
+          "name": "statesController",
+          "type": "WidgetStatesController?"
+        },
+        {
+          "name": "focusNode",
+          "type": "FocusNode?"
+        }
+      ],
       "behavior": [
-        "API: child (required), variant (default elevated), onTap (VoidCallback?), semanticLabel (String?), statesController, focusNode.",
         "States show only when onTap is set; a card without onTap is not focusable.",
         "Sets the default text color of its content to content.foreground."
       ],
