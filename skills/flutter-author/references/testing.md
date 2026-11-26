@@ -8,6 +8,7 @@ One `group('<Class>', …)` with a test for each of these that applies:
 - **Each `behavior` line** that is observable: one test per line (disabled when null, expand fills the width, error replaces helper, …).
 - **Token wiring:** for each variant, the resolved background, border and foreground equal the theme fields the spec names (read `BrandThemeData.light.colors…`, never literals). Sizes use their text style.
 - **Disabled dimming:** a dimmed color equals `layers.dimIfDisabled(color, {WidgetState.disabled})`.
+- **Input text color** (text field, search field, anything on `EditableText`): CI goldens draw typed text as black blocks whatever its color, so assert `tester.widget<EditableText>(…).style.color` in both themes, enabled and dimmed when disabled (`pumpAndSettle` after switching themes: the theme change animates). The visual review's platform goldens show the real color.
 - **Semantics:** `tester.getSemantics(...)` `matchesSemantics(...)` with the spec's `semantics.role` flags (`isButton`, `isTextField`, `hasCheckedState`/`isChecked`, `hasToggledState`/`isToggled`, `isSelected`, `isLiveRegion`, `hasEnabledState`/`isEnabled`) and label.
 - **Accessibility guidelines**, in both themes and every variant × size, with `tester.ensureSemantics()`: `textContrastGuideline`, `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline`. Dispose the handle.
 

@@ -10,6 +10,8 @@
 //       fixture specs hold only token refs, summary, review data, apply-review); the two review pages in Playwright.
 //   M5  generated docs (gaps backlog, DESIGN.md regions and prose check, generated skill); the rebuild-gate harness
 //       (scripts/rebuild-gate.mjs): the reference widgets pass the reference goldens, a one-token change fails them.
+//   M6  generated-repo checks (token drift, literals in widgets, barrel imports, spec api vs widget constructors);
+//       the visual review data; plugin structure and eval suites; each scaffold builds its Widgetbook for the web.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -35,14 +37,18 @@ step('synthesize (M4 gate)', node, ['test/synthesize.test.mjs']);
 step('component specs (M4 gate)', node, ['test/component-specs.test.mjs']);
 step('review pages (findings, components)', node, ['test/review-pages.test.mjs']);
 step('generated docs (M5)', node, ['test/docs.test.mjs']);
+step('repo checks: drift, api (M6)', node, ['test/checks.test.mjs']);
+step('plugin structure and evals (M6)', node, ['test/plugin.test.mjs']);
+step('visual review (M6)', node, ['test/visual-review.test.mjs', ...(FAST ? ['--no-render'] : [])]);
 const scaffolded = step('scaffold every fixture', node, ['test/scaffold.test.mjs']);
 
 // A Flutter workspace: one pub get and analyze at the root, then the tests of each member.
-const flutterRepo = (label, dir, pkg) => {
+const flutterRepo = (label, dir, pkg, { web = false } = {}) => {
   if (!step(`${label}: pub get`, 'flutter', ['pub', 'get'], { cwd: dir })) return;
   step(`${label}: analyze`, 'flutter', ['analyze'], { cwd: dir });
   step(`${label}: test ${pkg}`, 'flutter', ['test'], { cwd: join(dir, 'packages', pkg) });
   step(`${label}: test widgetbook`, 'flutter', ['test'], { cwd: join(dir, 'apps/widgetbook') });
+  if (web) step(`${label}: widgetbook web build`, 'flutter', ['build', 'web'], { cwd: join(dir, 'apps/widgetbook') });
 };
 if (!FAST) {
   step('rebuild-gate harness (M5)', node, ['test/rebuild-gate.test.mjs']);
@@ -50,7 +56,7 @@ if (!FAST) {
   if (scaffolded) {
     for (const f of await fixtures()) {
       const pkg = JSON.parse(readFileSync(f.config, 'utf8')).packageName;
-      flutterRepo(`scaffold ${f.name}`, f.out, pkg);
+      flutterRepo(`scaffold ${f.name}`, f.out, pkg, { web: true });
     }
   }
 }

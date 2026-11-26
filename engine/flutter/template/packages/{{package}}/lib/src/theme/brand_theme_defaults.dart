@@ -1,4 +1,3 @@
-import 'package:{{package}}/{{package}}.dart' show BrandApp;
 import 'package:{{package}}/src/foundation/icons.dart';
 import 'package:{{package}}/src/theme/brand_app.dart' show BrandApp;
 import 'package:{{package}}/src/theme/brand_theme.dart';

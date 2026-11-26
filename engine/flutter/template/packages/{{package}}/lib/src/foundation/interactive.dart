@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Builds a control's visuals from its current interaction states.
@@ -66,9 +67,15 @@ class BrandInteractive extends StatefulWidget {
 
 class _BrandInteractiveState extends State<BrandInteractive> {
   WidgetStatesController? _internal;
+  FocusNode? _internalFocus;
+  bool _hasFocus = false;
 
   WidgetStatesController get _states =>
       widget.statesController ?? (_internal ??= WidgetStatesController());
+
+  FocusNode get _focusNode =>
+      widget.focusNode ??
+      (_internalFocus ??= FocusNode(debugLabel: 'BrandInteractive'));
 
   bool get _enabled => widget.onPressed != null;
 
@@ -85,6 +92,10 @@ class _BrandInteractiveState extends State<BrandInteractive> {
       _internal?.dispose();
       _internal = null;
     }
+    if (oldWidget.focusNode != widget.focusNode && widget.focusNode != null) {
+      _internalFocus?.dispose();
+      _internalFocus = null;
+    }
     _syncStatic();
     if (!_enabled) _states.update(WidgetState.pressed, false);
   }
@@ -98,6 +109,7 @@ class _BrandInteractiveState extends State<BrandInteractive> {
   @override
   void dispose() {
     _internal?.dispose();
+    _internalFocus?.dispose();
     super.dispose();
   }
 
@@ -107,21 +119,36 @@ class _BrandInteractiveState extends State<BrandInteractive> {
 
   void _activate() => widget.onPressed?.call();
 
+  void _handleFocusChange(bool value) {
+    if (_hasFocus != value) setState(() => _hasFocus = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     // The semantics node sits above the focus detector so the focus action
-    // and flags land on the same node as the button.
+    // and flags land on the same node as the button. Focus semantics are set
+    // here rather than by the detector's `Focus`, which updates them a frame
+    // after `enabled` changes: a control disabled by a rebuild must stop
+    // being focusable in that same frame.
     return Semantics(
       container: true,
       button: widget.isButton,
       enabled: _enabled,
       selected: widget.selected,
       label: widget.semanticLabel,
+      focusable: _enabled,
+      focused: _enabled ? _hasFocus : null,
+      // As `Focus` does: iOS gets no focus action (flutter/flutter#150030).
+      onFocus: _enabled && defaultTargetPlatform != TargetPlatform.iOS
+          ? _focusNode.requestFocus
+          : null,
       onTap: _enabled ? _activate : null,
       onLongPress: _enabled ? widget.onLongPress : null,
       child: FocusableActionDetector(
         enabled: _enabled,
-        focusNode: widget.focusNode,
+        focusNode: _focusNode,
+        includeFocusSemantics: false,
+        onFocusChange: _handleFocusChange,
         autofocus: widget.autofocus,
         mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,
         actions: <Type, Action<Intent>>{

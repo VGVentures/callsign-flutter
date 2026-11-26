@@ -113,6 +113,29 @@ void main() {
       );
     });
 
+    testWidgets('input text takes its color, dimmed when disabled', (
+      tester,
+    ) async {
+      // CI goldens draw EditableText text as black blocks whatever its
+      // color, so the input color is checked here (D40).
+      for (final MapEntry(key: name, value: theme) in themes.entries) {
+        Color inputColor() =>
+            tester.widget<EditableText>(find.byType(EditableText)).style.color!;
+        await pumpBrand(tester, field(), theme: theme);
+        await tester.pumpAndSettle(); // the theme change animates
+        expect(inputColor(), theme.colors.onSurface, reason: name);
+        await pumpBrand(tester, field(enabled: false), theme: theme);
+        await tester.pumpAndSettle();
+        expect(
+          inputColor(),
+          theme.stateLayers.dimIfDisabled(theme.colors.onSurface, {
+            WidgetState.disabled,
+          }),
+          reason: name,
+        );
+      }
+    });
+
     testWidgets('maxLength limits input; obscureText hides it', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);

@@ -4,7 +4,6 @@
 /// and build screens from the Fernhill widgets.
 library;
 
-import 'package:fernhill_ui/fernhill_ui.dart' show BrandApp;
 import 'package:fernhill_ui/src/theme/brand_app.dart' show BrandApp;
 
 export 'src/foundation/focus_ring.dart';

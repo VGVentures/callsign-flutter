@@ -4,7 +4,6 @@
 /// and build screens from the {{Brand}} widgets.
 library;
 
-import 'package:{{package}}/{{package}}.dart' show BrandApp;
 import 'package:{{package}}/src/theme/brand_app.dart' show BrandApp;
 
 export 'src/foundation/focus_ring.dart';

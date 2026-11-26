@@ -1,0 +1,272 @@
+<meta charset="utf-8">
+<title>Visual review</title>
+<!--
+  callsign-flutter visual review (Phase 5). Published by skills/flutter-verify as a claude.ai Artifact with the db,
+  user and assets capabilities, and seeded from engine/scripts/review/visual.mjs: meta/run and components/<id>.
+  Each component shows its golden renders (platform goldens: real text rendering and input colors) next to the
+  evidence crops it was specified from, plus the findings the script raised. The reviewer writes, per component:
+  decision (pending | match | fix | gap) and note. apply-visual.mjs reads exactly these fields back.
+  Neutral chrome (system fonts, grays, one blue accent, light and dark); the renders and crops are the brand's own.
+  Everything read from the db is untrusted: strings are escaped and images load only from https:, /_blob/ or plain
+  relative paths.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, monospace;
+  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef1; --text: #1a1d21; --text-2: #59626d;
+  --border: #d6dbe1; --border-strong: #a4adb8;
+  --accent: #2563eb; --accent-hover: #1e4fd0; --on-accent: #ffffff; --accent-soft: #e4ecfd; --accent-text: #1d4ed8;
+  --ok: #1b7438; --ok-soft: #e0f2e5; --warn: #855000; --warn-soft: #fcefd6; --bad: #b42318; --bad-soft: #fde6e3;
+  --focus: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111316; --surface: #1a1d21; --surface-2: #24282e; --text: #e7e9ec; --text-2: #a2aab4;
+    --border: #343a42; --border-strong: #5a626c;
+    --accent: #5b8def; --accent-hover: #7ba4f3; --on-accent: #0b1220; --accent-soft: #1b2944; --accent-text: #93b6f8;
+    --ok: #63cf8a; --ok-soft: #16301f; --warn: #f0b552; --warn-soft: #382a10; --bad: #f47d71; --bad-soft: #3b1916;
+    --focus: #7ba4f3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111316; --surface: #1a1d21; --surface-2: #24282e; --text: #e7e9ec; --text-2: #a2aab4;
+  --border: #343a42; --border-strong: #5a626c;
+  --accent: #5b8def; --accent-hover: #7ba4f3; --on-accent: #0b1220; --accent-soft: #1b2944; --accent-text: #93b6f8;
+  --ok: #63cf8a; --ok-soft: #16301f; --warn: #f0b552; --warn-soft: #382a10; --bad: #f47d71; --bad-soft: #3b1916;
+  --focus: #7ba4f3;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 16px; top: 8px; z-index: 10; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.page-head { padding-block: 24px 12px; }
+.page-head h1 { margin: 4px 0 8px; font-size: 26px; line-height: 1.2; font-weight: 650; }
+.page-head .sub { margin: 0 0 12px; color: var(--text-2); max-width: 78ch; }
+.page-head .counts { margin: 0; }
+.caption { font-size: 13px; line-height: 1.4; }
+.footnote { font-size: 12px; line-height: 1.4; }
+.text-2 { color: var(--text-2); }
+.mono { font-family: var(--mono); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 18px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+.badge--success { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.badge--warning { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge--danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.badge--info { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.glyph { width: 16px; height: 16px; flex: none; }
+.glyph.approve, .glyph.accept { color: var(--ok); }
+.glyph.changes { color: var(--warn); }
+.glyph.reject { color: var(--bad); }
+.tabbar { position: sticky; top: 0; z-index: 2; background: var(--bg); overflow-x: auto; border-bottom: 1px solid var(--border); margin-inline: -16px; padding-inline: 16px; scrollbar-width: thin; }
+.tabs { display: flex; gap: 2px; width: max-content; min-width: 100%; }
+.tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.notice { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 6px; background: var(--accent-soft); color: var(--text); }
+.notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent-text); }
+.notice--warning { background: var(--warn-soft); }
+.notice--warning svg { color: var(--warn); }
+.notice p { margin: 0; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button--outlined { background: transparent; color: var(--accent-text); border-color: var(--border-strong); }
+.button--outlined:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.button--ghost { background: transparent; color: var(--accent-text); border-color: transparent; }
+.button--ghost:hover { background: var(--surface-2); border-color: transparent; }
+.input, .textarea, .select { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.textarea { min-height: 84px; resize: vertical; }
+.field { display: grid; gap: 4px; }
+.field__label { font-size: 14px; font-weight: 600; }
+
+/* ---------- This page ---------- */
+.page-body { padding-bottom: 48px; }
+.tab .count { font-size: 12px; color: var(--text-2); }
+.glyph.pending { color: var(--text-2); }
+.glyph.match { color: var(--ok); }
+.glyph.fix { color: var(--warn); }
+.glyph.gap { color: var(--bad); }
+section.panel { margin-top: 20px; padding: 24px; }
+.comp-head { display: grid; gap: 8px; }
+.comp-head h2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 22px; line-height: 1.3; }
+.comp-head p { margin: 0; max-width: 80ch; }
+code { font-family: var(--mono); font-size: 0.92em; overflow-wrap: anywhere; }
+h3.h { margin: 24px 0 10px; font-size: 18px; line-height: 1.3; }
+.findings { margin-top: 16px; }
+.findings ul { margin: 6px 0 0; padding-left: 1.1em; }
+.renders { display: grid; gap: 16px; }
+figure { margin: 0; min-width: 0; }
+.render img { display: block; max-width: 100%; height: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; }
+.crops { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.crop img { display: block; max-width: 100%; height: auto; max-height: 160px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; }
+.missing { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 4px; color: var(--text-2); font-size: 12px; text-align: center; }
+figcaption { margin-top: 6px; font-size: 13px; }
+figcaption .st { font-weight: 600; }
+.ev + .ev { margin-top: 16px; }
+.ev-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.rules { margin: 8px 0 0; padding-left: 1.1em; }
+.decide-wrap { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; display: grid; gap: 12px; }
+.decide { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.decide .button .glyph { display: none; }
+.decide .button[aria-pressed="true"] .glyph { display: block; }
+.decide .button--outlined[aria-pressed="true"] { background: var(--warn-soft); color: var(--text); border-color: var(--warn); }
+.button--danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+.button--danger:hover, .decide .button--danger[aria-pressed="true"] { background: var(--bad-soft); color: var(--bad); }
+.saving { color: var(--text-2); }
+#panel > .notice { margin-top: 20px; }
+@media (max-width: 640px) {
+  section.panel { padding: 16px 12px; }
+  .decide .button { flex: 1 1 100%; }
+  .page-head h1 { font-size: 22px; }
+  .crops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .decide .button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+  .tab[aria-selected="true"] { border-bottom-color: Highlight; }
+}
+</style>
+
+<a class="skip-link" href="#panel">Skip to the review</a>
+<div class="wrap">
+  <header class="page-head">
+    <p class="eyebrow" id="brand">Design system</p>
+    <h1 id="title">Visual review</h1>
+    <p class="sub" id="sub">Each built widget, rendered by its golden tests, next to what the research saw. Mark each one: it matches, it needs a fix, or the difference is a gap.</p>
+    <p class="counts"><span class="badge" id="counts">Loading…</span></p>
+  </header>
+  <main class="page-body">
+    <div class="tabbar"><div class="tabs" id="nav" role="tablist" aria-label="Components"></div></div>
+    <div id="panel"><div class="notice" role="status"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p>Loading the visual review…</p></div></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const panel = $('#panel');
+  let meta = {}, comps = [], db = null, active = null, readOnly = false, loaded = false, pointerDown = false, dirty = false;
+  try { active = decodeURIComponent(location.hash.replace(/^#c-/, '')) || null; } catch { active = null; }
+  const saving = new Set(), queues = {};
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const safeUrl = (u) => { const s = String(u ?? '').trim(); if (/^https:\/\/[^\s"'<>()\\]+$/i.test(s) || /^\/_blob\/[A-Za-z0-9._-]+$/.test(s)) return s; if (/^[0-9a-f]{32}$/.test(s)) return '/_blob/' + s; return /^(?!\/)(?![a-z][a-z0-9+.-]*:)(?!.*\.\.)[A-Za-z0-9._~\/-]+$/i.test(s) ? s : null; };
+  const arr = (a) => (Array.isArray(a) ? a : []);
+  const DECISIONS = { match: 'Matches', fix: 'Needs a fix', gap: 'Gap for now' };
+  const decisionOf = (c) => (Object.hasOwn(DECISIONS, c.decision) ? c.decision : 'pending');
+  const GLYPH = {
+    pending: '<svg class="glyph pending" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    match: '<svg class="glyph match" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fix: '<svg class="glyph fix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 12h-13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 7v3M8 12v.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    gap: '<svg class="glyph gap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  const notice = (html, warn) => `<div class="notice${warn ? ' notice--warning' : ''}" role="status"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p>${html}</p></div>`;
+  const img = (url, alt, missing) => { const u = safeUrl(url); return u ? `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy">` : `<div class="missing">${esc(missing)}</div>`; };
+  const goldenLabel = (g) => /^states_/.test(g.kind) ? `Variants × states, ${g.theme} theme` : /^sizes_x/.test(g.kind) ? `Sizes and slots, text scale ${g.scale}` : g.kind === 'x2.0' ? 'Text scale 2.0' : g.kind;
+
+  function renderNav() {
+    const counts = { pending: 0, match: 0, fix: 0, gap: 0 };
+    for (const c of comps) counts[decisionOf(c)]++;
+    $('#counts').textContent = comps.length ? `${counts.match} match · ${counts.fix} to fix · ${counts.gap} gaps · ${counts.pending} to review` : 'Nothing to review';
+    $('#nav').innerHTML = comps.map((c) => `<button class="tab" role="tab" id="t-${esc(c.id)}" aria-selected="${c.id === active}" aria-controls="panel" data-goto="${esc(c.id)}" tabindex="${c.id === active ? 0 : -1}">${GLYPH[decisionOf(c)]}${esc(c.className ?? c.id)}${arr(c.findings).length ? ` <span class="count">${arr(c.findings).length} finding${arr(c.findings).length === 1 ? '' : 's'}</span>` : ''}</button>`).join('');
+  }
+
+  function render(force) {
+    // Don't swap the panel under a pointer that is mid-click (a note saved on blur would eat the click) or while the
+    // note is being typed; render once the pointer is up or focus leaves.
+    if (!force && (pointerDown || (panel.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA'))) { dirty = true; renderNav(); return; }
+    dirty = false;
+    if (!comps.length) { renderNav(); if (loaded) panel.innerHTML = notice('No components to review.'); return; }
+    if (!comps.some((c) => c.id === active)) active = comps[0].id;
+    renderNav();
+    const c = comps.find((x) => x.id === active);
+    const d = decisionOf(c);
+    const goldens = arr(c.goldens);
+    const findings = arr(c.findings);
+    panel.innerHTML = `<section class="card panel" aria-labelledby="h-${esc(c.id)}">
+      <div class="comp-head">
+        <h2 id="h-${esc(c.id)}">${esc(c.className)} <span class="badge">${esc(c.status)}</span>${c.built ? '' : ' <span class="badge badge--danger">not built</span>'}</h2>
+        <p>${esc(c.description)}</p>
+        <p class="caption text-2">Variants: ${arr(c.variants).map((v) => `<code>${esc(v)}</code>`).join(', ') || 'none'} · States: ${esc(arr(c.states).join(', ') || 'none')}</p>
+      </div>
+      ${findings.length ? `<div class="findings">${notice(`<strong>Look at these first.</strong></p><ul>${findings.map((f) => `<li>${esc(f)}</li>`).join('')}</ul><p>`, true)}</div>` : ''}
+      ${arr(c.rules).length ? `<h3 class="h">Spec rules</h3><ul class="rules">${arr(c.rules).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      <h3 class="h">Golden renders</h3>
+      <p class="caption text-2" style="margin:0 0 12px">Rows are variants, columns are states, as in the committed golden tests. Rendered on ${esc(meta.platform ?? 'this machine')} for this review only.</p>
+      <div class="renders">${goldens.length ? goldens.map((g) => `<figure class="render">${img(g.url, `${c.className}: ${goldenLabel(g)}`, g.platform ? 'Render not uploaded' : 'No render')}<figcaption><span class="st">${esc(goldenLabel(g))}</span> <span class="text-2 mono">${esc(g.file)}</span></figcaption></figure>`).join('') : '<div class="missing">No goldens for this component.</div>'}</div>
+      <h3 class="h">What the research saw</h3>
+      ${arr(c.evidence).length ? arr(c.evidence).map((e) => `<div class="ev"><div class="ev-head"><strong class="mono">${esc(e.id)}</strong>${e.variant ? ` <span class="badge badge--info">${esc(e.variant)}</span>` : ''}${e.text ? ` <span class="text-2">“${esc(String(e.text).slice(0, 60))}”</span>` : ''}</div>
+        <div class="crops">${arr(e.crops).map((k) => `<figure class="crop">${img(k.url, `${e.id} ${k.state}`, 'Crop not uploaded')}<figcaption><span class="st">${esc(k.state)}</span>${k.how ? ` <span class="text-2">${esc(k.how)}</span>` : ''}</figcaption></figure>`).join('')}</div></div>`).join('') : '<div class="missing">No evidence crops (Figma-only or derived).</div>'}
+      <div class="decide-wrap">
+        <div class="decide" role="group" aria-label="Decision for ${esc(c.className)}">
+          <button class="button button--outlined" data-decide="match" aria-pressed="${d === 'match'}"${readOnly ? ' disabled' : ''}>${GLYPH.match}Matches</button>
+          <button class="button button--outlined" data-decide="fix" aria-pressed="${d === 'fix'}"${readOnly ? ' disabled' : ''}>${GLYPH.fix}Needs a fix</button>
+          <button class="button button--danger" data-decide="gap" aria-pressed="${d === 'gap'}"${readOnly ? ' disabled' : ''}>${GLYPH.gap}Gap for now</button>
+          ${saving.has('components/' + c.id) ? '<span class="saving caption" role="status">Saving…</span>' : ''}
+        </div>
+        <label class="field"><span class="field__label">What differs, and what should change</span><textarea class="textarea" data-note="${esc(c.id)}"${readOnly ? ' disabled' : ''}>${esc(c.note ?? '')}</textarea></label>
+        ${readOnly ? notice('You can view this review but not change it.') : ''}
+      </div>
+    </section>`;
+  }
+
+  function show(id, focusTab) { active = id; try { history.replaceState(null, '', '#c-' + encodeURIComponent(id)); } catch {} render(true); if (focusTab) $('#t-' + CSS.escape(id))?.focus(); }
+  $('#nav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-goto]'); if (b) show(b.dataset.goto); });
+  $('#nav').addEventListener('keydown', (ev) => {
+    const ids = comps.map((c) => c.id); const i = ids.indexOf(active);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[ev.key];
+    if (to == null) return;
+    ev.preventDefault();
+    show(ids[(to + ids.length) % ids.length], true);
+  });
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { pointerDown = false; setTimeout(() => { if (dirty) render(); }, 0); }, true);
+  panel.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 0));
+  panel.addEventListener('error', (ev) => { const t = ev.target; if (t.tagName === 'IMG' && !t.dataset.failed) { t.dataset.failed = '1'; t.outerHTML = '<div class="missing">Image could not be loaded</div>'; } }, true);
+
+  function save(key, patch) {
+    if (!db || readOnly) return;
+    saving.add(key);
+    queues[key] = (queues[key] ?? Promise.resolve()).then(async () => {
+      try { await db.doc(key).update({ ...patch, updatedAt: new Date().toISOString() }); }
+      catch (e) { if (e?.code === 'invalid_argument') readOnly = true; alert('Could not save: ' + (e?.message ?? e?.code ?? e)); }
+    }).finally(() => { saving.delete(key); render(); });
+    render();
+  }
+  panel.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-decide]'); if (!b || b.disabled) return;
+    const c = comps.find((x) => x.id === active); if (!c) return;
+    const note = panel.querySelector('[data-note]')?.value ?? c.note ?? '';
+    const next = decisionOf(c) === b.dataset.decide ? 'pending' : b.dataset.decide;
+    c.decision = next; c.note = note;
+    save('components/' + c.id, { decision: next, note });
+  });
+  panel.addEventListener('change', (ev) => {
+    const t = ev.target; if (!t.dataset.note) return;
+    const c = comps.find((x) => x.id === t.dataset.note);
+    if (c && t.value !== (c.note ?? '')) { c.note = t.value; save('components/' + c.id, { note: t.value }); }
+  });
+
+  const timer = setTimeout(() => { if (!loaded) panel.innerHTML = notice('The review could not be loaded yet. Open this page in claude.ai while signed in, or wait a moment.'); }, 10000);
+  const fail = (err) => { clearTimeout(timer); loaded = true; panel.innerHTML = notice(`Could not load the review (${esc(err?.code ?? 'error')}).`); };
+  (async () => {
+    try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+    if (!db) { clearTimeout(timer); loaded = true; panel.innerHTML = notice('This page needs claude.ai to load and save the visual review. Open it there while signed in.'); return; }
+    Promise.resolve(window.claude?.use?.('user')).then(async (user) => { const can = await user?.can?.('data.write'); if (can === false) { readOnly = true; render(true); } }, () => {});
+    db.doc('meta/run').get().then((s) => {
+      meta = (s.exists ? s.data() : null) ?? {};
+      if (meta.brand) $('#brand').textContent = String(meta.brand);
+      if (meta.title) $('#title').textContent = String(meta.title);
+      if (meta.subtitle) $('#sub').textContent = String(meta.subtitle);
+      render();
+    }).catch(() => {});
+    db.collection('components').orderBy('order').onSnapshot((snap) => { clearTimeout(timer); loaded = true; comps = snap.docs.map((d) => ({ ...d.data(), id: d.id })); render(); }, fail);
+  })();
+})();
+</script>

@@ -15,13 +15,21 @@
   "sizes": { "medium": { "tokens": { "label.text-style": "{semantic.type.label.lg}" } } },
   "defaults": { "variant": "primary", "size": "medium" },
   "semantics": { "role": "button", "label": "the label text" },
+  "api": [
+    { "name": "label", "type": "String", "required": true },
+    { "name": "onPressed", "type": "VoidCallback?", "required": true, "description": "Null disables the button." },
+    { "name": "variant", "type": "<Brand>ButtonVariant", "default": "primary" },
+    { "name": "size", "type": "<Brand>ButtonSize", "default": "medium" },
+    { "name": "statesController", "type": "WidgetStatesController?" }
+  ],
   "behavior": ["Disabled when onPressed is null."], "rules": ["…"], "translations": ["…"]
 }
 ```
 - **id** (the key): kebab-case; the widget class is `<Brand><name>` (`FernhillButton`). Variant and size keys are the Dart enum values (camelCase).
 - **Token keys** are `<part>.<property>`; the part must be in `anatomy`. Properties and the token group each accepts: colors (`background`, `foreground`, `border-color`, `overlay-color`, `icon-color`, `cursor-color`, `selection-color`, `placeholder-color`, `track-color`, `thumb-color`, `indicator-color`), `text-style` (type), `padding`, `padding-x`, `padding-y`, `gap`, `min-height`, `min-width`, `size` (spacing), `radius`, `border-width`, `elevation`, `opacity` (state), `duration`, `easing` (motion). A color role used here must exist in `semantic.color`: add it to tokens.json first.
 - **Merge order** a builder applies: `tokens` → default size → variant → state overrides, states in the order of `states` (a later state wins when several are active). List a key at the lowest level where it is the same for everything above.
-- **Say what the tokens can't.** Padding that compensates for a thicker focus border, which parts dim when disabled and which don't, the full constructor API: write them in `behavior`. A builder sees only the spec, and M5's goldens must match.
+- **`api` is the constructor**, in parameter order (`super.key` is implied, last): `name`, Dart `type` as the field declares it, `required`, `default` (a Dart expression; an enum value may be its bare name). Two or more variants need `variant` and sizes need `size`, defaulting to `defaults`; a control with hover, focus or pressed needs `statesController` (`WidgetStatesController?`, goldens force states through it). `checkComponents` enforces these and `scripts/checks/api.mjs` compares the built widget with them.
+- **Say what the tokens can't.** Padding that compensates for a thicker focus border, which parts dim when disabled and which don't: write them in `behavior`. A builder sees only the spec.
 - **foundation**: `stateLayer` names the color key the hover/press/focus overlay takes (`label.foreground`), or `none` when states are drawn by tokens; `focus` is `ring` (the template FocusRing), `tokens` (the `focus` state map draws it, e.g. a border) or `none`; `disabled` is `dim` (D12), `tokens` or `none`.
 
 ## From evidence to variants

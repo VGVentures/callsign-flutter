@@ -1,5 +1,6 @@
 import 'package:{{package}}/{{package}}.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,64 @@ void main() {
       await pumpBrand(tester, subject(enabled: false));
       expect(states.value, isNot(contains(WidgetState.pressed)));
       expect(states.value, contains(WidgetState.disabled));
+    });
+
+    testWidgets('a rebuild to disabled stops focus in the same frame', (
+      tester,
+    ) async {
+      // Regression: the detector's own focus semantics lag a frame behind
+      // `enabled`, so a control disabled by a rebuild stayed focusable.
+      await pumpBrand(tester, subject());
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.text('tap')),
+        isSemantics(isFocusable: true, isFocused: true),
+      );
+      for (var round = 0; round < 2; round++) {
+        await pumpBrand(tester, subject(enabled: false));
+        expect(
+          tester.getSemantics(find.text('tap')),
+          matchesSemantics(isButton: true, hasEnabledState: true, label: 'tap'),
+        );
+        expect(states.value, isNot(contains(WidgetState.focused)));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(states.value, isNot(contains(WidgetState.focused)));
+        await pumpBrand(tester, subject());
+        expect(
+          tester.getSemantics(find.text('tap')),
+          isSemantics(isFocusable: true, hasFocusAction: true),
+        );
+      }
+    });
+
+    testWidgets('the semantics focus action focuses the control', (
+      tester,
+    ) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpBrand(
+        tester,
+        BrandInteractive(
+          onPressed: () {},
+          focusNode: node,
+          builder: (context, s) => const SizedBox.square(
+            dimension: kBrandMinTapTarget,
+            child: Text('tap'),
+          ),
+        ),
+      );
+      tester.semantics.performAction(
+        find.semantics.byLabel('tap'),
+        SemanticsAction.focus,
+      );
+      await tester.pump();
+      expect(node.hasFocus, isTrue);
+      expect(
+        tester.getSemantics(find.text('tap')),
+        isSemantics(isFocused: true),
+      );
     });
 
     testWidgets('creates and swaps its own controller', (tester) async {

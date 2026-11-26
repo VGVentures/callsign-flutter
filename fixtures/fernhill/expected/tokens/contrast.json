@@ -113,6 +113,17 @@
         "pass": true
       },
       {
+        "fg": "on-surface",
+        "bg": "surface-raised",
+        "fgHex": "#2B1B12",
+        "bgHex": "#FBF6EE",
+        "ratio": 15.39,
+        "grade": "AAA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
         "fg": "focus-ring",
         "bg": "surface",
         "fgHex": "#2F6690",
@@ -276,6 +287,17 @@
         "bgHex": "#2F6690",
         "ratio": 6.13,
         "grade": "AA",
+        "kind": "required",
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "fg": "on-surface",
+        "bg": "surface-raised",
+        "fgHex": "#FBF6EE",
+        "bgHex": "#4A3020",
+        "ratio": 11.25,
+        "grade": "AAA",
         "kind": "required",
         "min": 4.5,
         "pass": true

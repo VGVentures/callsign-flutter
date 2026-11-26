@@ -3,7 +3,7 @@
 ## Files and names
 - Spec key `text-field`, `name: "TextField"`, brand id `acme` → class `AcmeTextField` in `lib/src/widgets/<tier>s/acme_text_field.dart` (`atoms/` or `molecules/` from `tier`). Add `export '<tier>s/<file>.dart';` to `lib/src/widgets/widgets.dart`, sorted.
 - Variants → `enum <Class>Variant` with the spec's variant keys as values, **in the spec's order** (goldens iterate `.values`). Sizes → `enum <Class>Size`, same rule. No enum when the spec has one variant (`standard`) or no sizes.
-- Constructor: `const new({...})` (very_good_analysis wants `new`), parameters in the order of the spec's `API:` line, then `super.key`. Defaults come from `defaults` and the `API:` line. Every public member has a `///` doc comment; doc comments name tokens by path (`` `color.primary` ``), never by value.
+- Constructor: `const new({...})` (very_good_analysis wants `new`), exactly the spec's `api`: same names, order, types, `required` flags and defaults, then `super.key` (`npm run check:api` compares them). Every public member has a `///` doc comment; doc comments name tokens by path (`` `color.primary` ``), never by value.
 - Imports: `package:<pkg>/src/...` paths, sorted (`directives_ordering`); never the package barrel from inside `lib/`.
 
 ## From a token ref to Dart

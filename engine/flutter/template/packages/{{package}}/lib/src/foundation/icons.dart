@@ -1,4 +1,3 @@
-import 'package:{{package}}/{{package}}.dart' show BrandThemeDefaults;
 import 'package:{{package}}/src/theme/brand_theme_defaults.dart'
     show BrandThemeDefaults;
 import 'package:flutter/widgets.dart';

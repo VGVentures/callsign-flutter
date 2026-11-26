@@ -150,7 +150,12 @@ const GENERATED_PACKAGE_JSON = (vars) => ({
     tokens: 'node scripts/tokens/build.mjs',
     validate: 'node scripts/validate.mjs',
     'check:no-material': 'node scripts/checks/no-material.mjs',
-    verify: 'npm run validate && npm run tokens -- --strict && npm run check:no-material && flutter analyze && (cd packages/' + vars.package + ' && flutter test) && (cd apps/widgetbook && flutter test)',
+    // Before `npm run tokens`, which would overwrite a hand-edited generated file.
+    'check:drift': 'node scripts/checks/drift.mjs',
+    // Built widgets' constructors against their specs' api (D39); --require-all also fails on unbuilt specs.
+    'check:api': 'node scripts/checks/api.mjs',
+    'build:catalog': 'cd apps/widgetbook && flutter build web',
+    verify: 'npm run validate && npm run check:drift && npm run tokens -- --strict && npm run check:no-material && npm run check:api && flutter analyze && (cd packages/' + vars.package + ' && flutter test) && (cd apps/widgetbook && flutter test) && npm run build:catalog',
     preflight: 'node scripts/preflight.mjs',
     'collect:web': 'node scripts/collect/web.mjs',
     'collect:components': 'node scripts/collect/components.mjs',
@@ -160,6 +165,8 @@ const GENERATED_PACKAGE_JSON = (vars) => ({
     'synthesize:findings': 'node scripts/synthesize/findings.mjs',
     'components:summary': 'node scripts/components/summarize.mjs',
     'components:review': 'node scripts/components/review.mjs',
+    'review:visual': 'node scripts/review/visual.mjs',
+    'review:visual:apply': 'node scripts/review/apply-visual.mjs',
     docs: 'node scripts/docs/build.mjs',
     'docs:check': 'node scripts/docs/build.mjs --check',
   },

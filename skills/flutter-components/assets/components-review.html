@@ -392,6 +392,7 @@ ul.plain li + li { margin-top: 4px; }
         ${f.tapTarget != null ? `<dt>Tap target</dt><dd>${f.tapTarget ? 'keeps the platform minimum around it' : 'no minimum'}</dd>` : ''}
         <dt>States</dt><dd>${esc((Array.isArray(c.states) ? c.states : []).join(', ') || 'none')}</dd>
       </dl>
+      <h4 class="h">Constructor</h4>${Array.isArray(c.api) && c.api.length ? `<ul class="plain">${c.api.map((p) => `<li><code>${p.required ? 'required ' : ''}${esc(p.type)} ${esc(p.name)}${p.default != null ? ` = ${esc(p.default)}` : ''}</code>${p.description ? ` ${esc(p.description)}` : ''}</li>`).join('')}</ul>` : '<p class="text-2" style="margin:0">None.</p>'}
       <h4 class="h">Behavior</h4>${list(c.behavior)}
       ${sem ? `<h4 class="h">Semantics</h4><p style="margin:0 0 4px">Role <code>${esc(sem.role)}</code>${sem.label ? `, label: ${esc(sem.label)}` : ''}</p>${Array.isArray(sem.notes) && sem.notes.length ? list(sem.notes) : ''}` : ''}
       ${Array.isArray(c.translations) && c.translations.length ? `<h4 class="h">Web to app</h4>${list(c.translations)}` : ''}

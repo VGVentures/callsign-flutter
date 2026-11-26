@@ -40,7 +40,7 @@ test('npm run docs writes the backlog, DESIGN.md and the skill; --check then fai
   assert.match(design, /\| button \| `FernhillButton` \| atom \| primary, secondary, outline, ghost, destructive \(derived\) \|/);
   assert.match(design, /not built/);
   const comps = await read(`${SKILL}/references/components.md`);
-  assert.match(comps, /\*\*Constructor:\*\* label \(required String\)/);
+  assert.match(comps, /FernhillButton\(\{\n  required String label,\n  required VoidCallback\? onPressed,\n  FernhillButtonVariant variant = FernhillButtonVariant.primary,/);
   assert.match(comps, /## Not available/);
   assert.match(await read(`${SKILL}/references/tokens.md`), /`semantic.color.on-primary` \| `colors.onPrimary`/);
   assert.match(await read(`${SKILL}/SKILL.md`), /^name: fernhill-flutter-ui$/m);

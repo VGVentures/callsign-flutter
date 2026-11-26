@@ -1,4 +1,3 @@
-import 'package:fernhill_ui/fernhill_ui.dart' show BrandThemeDefaults;
 import 'package:fernhill_ui/src/theme/brand_theme_defaults.dart'
     show BrandThemeDefaults;
 import 'package:flutter/widgets.dart';

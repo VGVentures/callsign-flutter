@@ -126,6 +126,34 @@ await test('checkComponents: state layer must be a color, inherited names are no
   has(warnings, /card: evidence id component-7d39256d is a button, not a card/);
 });
 
+await test('checkComponents: the structured api (D39) needs variant, size and statesController and sane defaults', () => {
+  const spec = structuredClone(fernSpec);
+  const b = spec.components.button;
+  assert.deepEqual(validate(SCHEMA, spec), []);
+  const without = structuredClone(spec);
+  delete without.components.card.api;
+  has(validate(SCHEMA, without), /api/);
+  b.api = b.api.filter((p) => !['size', 'statesController'].includes(p.name));
+  b.api.find((p) => p.name === 'variant').default = 'ghost';
+  b.api.push({ name: 'label', type: 'String' }, { name: 'key', type: 'Key?' }, { name: 'tone', type: 'int' }, { name: 'dense', type: 'bool', required: true, default: 'false' });
+  spec.components.card.api.find((p) => p.name === 'variant').type = 'FernhillTileVariant';
+  const { errors } = checkComponents(spec, fernT);
+  has(errors, /button\.api: needs a "size" parameter \(FernhillButtonSize, default medium\)/);
+  has(errors, /button\.api: a control with hover, focus or pressed states needs a statesController/);
+  has(errors, /button\.api\.variant: default must be primary/);
+  has(errors, /button\.api\[\d+\]: duplicate parameter "label"/);
+  has(errors, /button\.api\[\d+\]: key is implied/);
+  has(errors, /"tone" is optional, not nullable \(int\) and has no default/);
+  has(errors, /"dense" is required and has a default/);
+  has(errors, /card\.api\.variant: type must be FernhillCardVariant/);
+  // Enum defaults may be bare, dotted or qualified.
+  for (const d of ['primary', '.primary', 'FernhillButtonVariant.primary']) {
+    const ok = structuredClone(fernSpec);
+    ok.components.button.api.find((p) => p.name === 'variant').default = d;
+    assert.deepEqual(checkComponents(ok, fernT).errors, [], d);
+  }
+});
+
 await test('every property maps to a semantic group the tokens schema has', () => {
   const groups = new Set(Object.keys(fernT.semantic));
   assert.deepEqual(Object.values(COMPONENT_PROPERTIES).filter((g) => !groups.has(g)), []);
