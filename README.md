@@ -8,6 +8,34 @@ A Claude Code plugin that researches a brand (websites, apps, Figma, brand docum
 
 Status: under construction. See `PLAN.md` for the design and `docs/build/tasks.md` for milestone status.
 
+## Install
+The repo root is the plugin and `.claude-plugin/marketplace.json` lists it, so the repo is also its own marketplace. In any Claude Code session:
+```
+/plugin marketplace add VGVentures/callsign-flutter
+/plugin install callsign-flutter@callsign-flutter
+```
+The repo is private: you need read access and git credentials (for example `gh auth login`). Pull new versions with `/plugin marketplace update callsign-flutter`.
+
+From a local checkout, pass the checkout path to `/plugin marketplace add` instead, or try it for one session with `claude --plugin-dir <path-to-checkout>`.
+
+To offer it to everyone working in a project, add this to that project's `.claude/settings.json`. Claude Code then asks teammates to install it when they trust the folder:
+```json
+{
+  "extraKnownMarketplaces": {
+    "callsign-flutter": { "source": { "source": "github", "repo": "VGVentures/callsign-flutter" } }
+  },
+  "enabledPlugins": { "callsign-flutter@callsign-flutter": true }
+}
+```
+
+## Use
+Open Claude Code in the folder where the generated repo should go:
+```
+/callsign-flutter https://brand.example [figma-url] [assets-folder-or-zip] "direction"
+/callsign-flutter --config brand.config.json [--out <dir>] [--yes] [--resume <phase>]
+```
+`--yes` runs headless (no questions or review pages, defaults logged for confirmation); `--resume <n>` restarts at phase n. Phase 0 runs `engine/scripts/preflight.mjs` and stops if Node 20+, git, Flutter 3.47+ or `dart` is missing; very_good_cli, `gh` and Playwright Chromium are optional and only reduce coverage.
+
 ## Develop
 ```
 npm run verify          # validate fixtures, leak-check, tests (scaffolds every fixture, then flutter analyze/test in each)
